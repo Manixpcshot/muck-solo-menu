@@ -1,0 +1,98 @@
+@echo off
+setlocal DisableDelayedExpansion
+set "MUCK_SETUP_FILE=%~f0"
+set "MUCK_SETUP_GAME=%~1"
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -NoProfile -Command "$ErrorActionPreference='Stop'; try { $parts=[IO.File]::ReadAllText($env:MUCK_SETUP_FILE) -split '(?m)^# POWERSHELL PAYLOAD\r?\n',2; & ([ScriptBlock]::Create($parts[1])) } catch { [Console]::Error.WriteLine($_.Exception.Message); exit 1 }"
+set "MUCK_SETUP_RESULT=%errorlevel%"
+if not defined MUCK_SETUP_NO_PAUSE pause
+exit /b %MUCK_SETUP_RESULT%
+# POWERSHELL PAYLOAD
+$ErrorActionPreference = 'Stop'
+
+function Test-MuckFolder([string] $Folder) {
+    $Folder -and (Test-Path -LiteralPath ([IO.Path]::Combine($Folder, 'Muck.exe')) -PathType Leaf) -and
+        (Test-Path -LiteralPath ([IO.Path]::Combine($Folder, 'Muck_Data\Managed\Assembly-CSharp.dll')) -PathType Leaf)
+}
+
+$game = $env:MUCK_SETUP_GAME
+if (-not $game) {
+    $steam = (Get-ItemProperty 'HKCU:\Software\Valve\Steam' -ErrorAction SilentlyContinue).SteamPath
+    if (-not $steam) { $steam = [IO.Path]::Combine(${env:ProgramFiles(x86)}, 'Steam') }
+    $libraries = @($steam)
+    $vdf = Join-Path $steam 'steamapps\libraryfolders.vdf'
+    if (Test-Path -LiteralPath $vdf) {
+        $libraries += [regex]::Matches([IO.File]::ReadAllText($vdf), '(?m)^\s*"path"\s+"([^"]+)"') |
+            ForEach-Object { $_.Groups[1].Value.Replace('\\', '\') }
+    }
+    foreach ($library in $libraries) {
+        $candidate = [IO.Path]::Combine($library, 'steamapps\common\Muck')
+        if (Test-MuckFolder $candidate) { $game = $candidate; break }
+    }
+}
+if (-not $game) {
+    Write-Host 'Steam folder not found. Paste the folder shown by Steam > Muck > Manage > Browse local files.'
+    $game = (Read-Host 'Folder containing Muck.exe').Trim().Trim('"')
+}
+if (-not (Test-MuckFolder $game)) { throw 'Muck.exe or the Muck managed assemblies were not found in that folder.' }
+$game = (Resolve-Path -LiteralPath $game).ProviderPath
+$exe = Join-Path $game 'Muck.exe'
+foreach ($process in Get-Process Muck -ErrorAction SilentlyContinue) {
+    if (-not $process.Path -or $process.Path -eq $exe) {
+        throw 'Close this copy of Muck before running the installer.'
+    }
+}
+Write-Host "Game folder: $game"
+
+$bepinex = Join-Path $game 'BepInEx\core\BepInEx.dll'
+$harmony = Join-Path $game 'BepInEx\core\0Harmony.dll'
+$doorstop = Join-Path $game 'doorstop_config.ini'
+$proxy = Join-Path $game 'winhttp.dll'
+if ((Test-Path -LiteralPath $bepinex) -and (Test-Path -LiteralPath $harmony) -and
+    (Test-Path -LiteralPath $doorstop) -and (Test-Path -LiteralPath $proxy)) {
+    $installedVersion = [Reflection.AssemblyName]::GetAssemblyName($bepinex).Version
+    if ($installedVersion.Major -ne 5 -or $installedVersion -lt [version]'5.4.11.0') {
+        throw "The installed BepInEx version ($installedVersion) is incompatible. Muck Solo Menu requires BepInEx 5.4.11 or newer within version 5."
+    }
+    Write-Host 'Using the installed BepInEx 5.'
+} else {
+    if (Test-Path -LiteralPath $proxy) { throw 'A loader already owns winhttp.dll. Restore or complete that loader before installing.' }
+    $temp = Join-Path ([IO.Path]::GetTempPath()) ('muck-solo-' + [guid]::NewGuid().ToString('N'))
+    [void][IO.Directory]::CreateDirectory($temp)
+    try {
+        $archive = Join-Path $temp 'BepInEx.zip'
+        Write-Host 'Downloading BepInExPack Muck 5.4.1101 from Thunderstore...'
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+        Invoke-WebRequest -UseBasicParsing -TimeoutSec 60 -Uri 'https://thunderstore.io/package/download/BepInEx/BepInExPack_Muck/5.4.1101/' -OutFile $archive
+        $sha256 = [Security.Cryptography.SHA256]::Create()
+        try {
+            $digest = [BitConverter]::ToString($sha256.ComputeHash([IO.File]::ReadAllBytes($archive))).Replace('-', '')
+        } finally {
+            $sha256.Dispose()
+        }
+        if ($digest -ne '7E9CEBED7EE3D5DAADBC381E742C2B593C76CEB3E7B4DA968C545EDE979DBDBA') {
+            throw 'The downloaded BepInEx archive failed verification.'
+        }
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        [IO.Compression.ZipFile]::ExtractToDirectory($archive, $temp)
+        $pack = Join-Path $temp 'BepInExPack_Muck'
+        foreach ($file in Get-ChildItem -LiteralPath (Join-Path $pack 'BepInEx') -File -Recurse) {
+            $destination = Join-Path $game $file.FullName.Substring($pack.Length + 1)
+            [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($destination))
+            if ($file.Name -ne 'BepInEx.cfg' -or -not (Test-Path -LiteralPath $destination)) {
+                [IO.File]::Copy($file.FullName, $destination, $true)
+            }
+        }
+        [IO.File]::Copy((Join-Path $pack 'doorstop_config.ini'), $doorstop, $true)
+        [IO.File]::Copy((Join-Path $pack 'winhttp.dll'), $proxy)
+    } finally {
+        Remove-Item -LiteralPath $temp -Recurse -Force
+    }
+}
+
+$plugins = Join-Path $game 'BepInEx\plugins'
+[void][IO.Directory]::CreateDirectory($plugins)
+$plugin = @'
+__PLUGIN__
+'@
+[IO.File]::WriteAllBytes((Join-Path $plugins 'MuckSoloMenu.dll'), [Convert]::FromBase64String($plugin))
+Write-Host 'Muck Solo Menu installed. Start Muck through Steam, host a solo lobby, and press F5 after spawning.'
