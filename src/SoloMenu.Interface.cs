@@ -27,24 +27,36 @@ public sealed partial class SoloMenu
 
         RefreshCatalog();
         InitTheme();
+        SampleMotion();
         const float width = 956f;
         const float height = 601f;
         float scale = Mathf.Min(1.65f, (Screen.width - 26f) / width, (Screen.height - 26f) / height);
+        float now = Time.realtimeSinceStartup;
+        float entry = MotionProgress(entryStarted, EntryDuration, now, reduceMotion.Value);
         float x = Mathf.Round((Screen.width - width * scale) / 2f);
         float y = Mathf.Round((Screen.height - height * scale) / 2f);
         Matrix4x4 oldMatrix = GUI.matrix;
         Color oldColor = GUI.color;
         int oldDepth = GUI.depth;
+        bool oldEnabled = GUI.enabled;
         try
         {
             GUI.depth = -100;
             GUI.color = Color.white;
-            Fill(new Rect(0, 0, Screen.width, Screen.height), new Color(.028f, .051f, .07f, .73f));
-            GUI.matrix = Matrix4x4.TRS(new Vector3(x, y, 0), Quaternion.identity, new Vector3(scale, scale, 1));
+            Fill(new Rect(0, 0, Screen.width, Screen.height), new Color(.019f, .037f, .054f, .76f * entry));
+            Matrix4x4 layout = Matrix4x4.TRS(new Vector3(x, y + scale * 17f * (1f - entry), 0),
+                Quaternion.identity, new Vector3(scale, scale, 1));
+            GUI.matrix = layout;
+            GUI.color = new Color(1f, 1f, 1f, entry);
+            GUI.enabled = oldEnabled && (entry > .80f || Event.current.type == EventType.Repaint);
+            Paint(new Rect(0, 8, width, height), shell, new Color(.008f, .019f, .027f, .50f));
             Paint(new Rect(0, 0, width, height), shell, Line);
             Paint(new Rect(1, 1, width - 2, height - 2), shell, Background);
             DrawSidebar();
 
+            float tabProgress = MotionProgress(pageStarted, TabDuration, now, reduceMotion.Value);
+            GUI.matrix = layout * Matrix4x4.Translate(new Vector3(11f * (1f - tabProgress), 0f, 0f));
+            GUI.color = new Color(1f, 1f, 1f, entry * Mathf.Lerp(.55f, 1f, tabProgress));
             switch (tab)
             {
                 case 0: DrawPlayer(); break;
@@ -58,9 +70,13 @@ public sealed partial class SoloMenu
 
             if (message.Length != 0)
             {
-                Paint(new Rect(218, 548, 714, 34), card, Raised);
-                Fill(new Rect(230, 557, 3, 15), Accent);
-                GUI.Label(new Rect(241, 548, 677, 34), message, body);
+                float feedback = MotionProgress(feedbackStarted, FeedbackDuration, now, reduceMotion.Value);
+                float top = 548f + (1f - feedback) * 7f;
+                GUI.matrix = layout;
+                GUI.color = new Color(1f, 1f, 1f, entry * feedback);
+                Paint(new Rect(218, top, 714, 34), card, Raised);
+                Fill(new Rect(230, top + 9f, 3, 15), Accent);
+                GUI.Label(new Rect(241, top, 677, 34), message, body);
             }
         }
         finally
@@ -68,6 +84,7 @@ public sealed partial class SoloMenu
             GUI.matrix = oldMatrix;
             GUI.color = oldColor;
             GUI.depth = oldDepth;
+            GUI.enabled = oldEnabled;
         }
     }
 
@@ -78,23 +95,34 @@ public sealed partial class SoloMenu
         GUI.Label(new Rect(79, 24, 99, 26), "FIELD KIT", brand);
         GUI.Label(new Rect(80, 52, 99, 18), "MUCK  /  SOLO", small);
         Fill(new Rect(22, 94, 155, 1), Line);
+        Fill(new Rect(23, 94, 36, 1), Copper);
+        Fill(new Rect(18, 123f + indicatorTab * 51f, 2, 20), Accent);
         for (int i = 0; i < Tabs.Length; i++)
         {
             Rect rect = new Rect(20, 112 + i * 51, 160, 42);
-            if (Button(rect, Tabs[i], i == tab, true) && i != tab)
-            {
-                tab = i;
-                page = 0;
-                search = "";
-                selectedId = -1;
-                favoritesOnly = false;
-                message = "";
-                GUI.FocusControl(null);
-            }
+            bool current = i == tab;
+            if (Button(rect, "", current) && !current)
+                NavigateTab(i);
+            DrawTabGlyph(i, rect.x + 14, rect.y + 15, current ? DarkText : Accent);
+            GUI.Label(new Rect(rect.x + 37, rect.y, rect.width - 43, rect.height), Tabs[i], current ? navDark : navText);
         }
-        GUI.Label(new Rect(23, 503, 153, 22), "v2.4.0", small);
-        if (Button(new Rect(20, 535, 160, 42), "Resume   F5 / Esc"))
+        DrawMotionSetting();
+        GUI.Label(new Rect(23, 506, 153, 22), "v2.5.0", small);
+        string close = menuInput != null && !pausedByMenu ? "Back to pause" : "Resume   F5 / Esc";
+        if (Button(new Rect(20, 535, 160, 42), close))
             CloseMenu();
+    }
+
+    private void NavigateTab(int destination)
+    {
+        tab = destination;
+        page = 0;
+        search = "";
+        selectedId = -1;
+        favoritesOnly = false;
+        confirmDelete = false;
+        message = "";
+        GUI.FocusControl(null);
     }
 
     private void DrawPlayer()

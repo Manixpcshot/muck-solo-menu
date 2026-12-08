@@ -225,11 +225,11 @@ public sealed partial class SoloMenu
             GUI.Label(new Rect(234, 160, 194, 34), "No saved profiles yet.", muted);
         for (int i = start; i < end; i++)
             if (Button(new Rect(234, 158 + (i - start) * 45, 193, 38), profileBook.Entries[i].Name, i == profileIndex, true))
-                SelectProfile(i);
+                OpenProfile(i);
         if (EnabledButton(new Rect(234, 451, 92, 31), "Previous", false, profileIndex > 0))
-            SelectProfile(profileIndex - 1);
+            OpenProfile(profileIndex - 1);
         if (EnabledButton(new Rect(335, 451, 92, 31), "Next", false, profileIndex + 1 < profileBook.Entries.Count))
-            SelectProfile(profileIndex + 1);
+            OpenProfile(profileIndex + 1);
 
         Card(new Rect(455, 112, 477, 412), "Profile editor");
         profileName = Field(new Rect(471, 157, 212, 36), profileName, 28, "Profile name", false);
@@ -254,12 +254,8 @@ public sealed partial class SoloMenu
             MergeBag(inventory);
         if (Button(new Rect(624, 208, 144, 34), "Pick items"))
         {
-            tab = 2;
-            page = 0;
-            search = "";
-            favoritesOnly = false;
+            NavigateTab(2);
             category = 0;
-            selectedId = -1;
         }
         if (EnabledButton(new Rect(777, 208, 139, 34), "Load kit", true, inventory != null && profile.Targets.Count != 0))
             LoadActiveKit();
@@ -311,5 +307,11 @@ public sealed partial class SoloMenu
         if (EnabledButton(new Rect(616, 478, 136, 32), "Apply saved options", false, hasSettings))
             ApplyProfileSettings(profile);
         GUI.Label(new Rect(764, 478, 150, 32), hasSettings ? "Options saved" : "No options saved", rightSmall);
+    }
+
+    private void OpenProfile(int index)
+    {
+        GUI.FocusControl(null);
+        SelectProfile(index);
     }
 }

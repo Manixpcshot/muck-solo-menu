@@ -20,6 +20,16 @@ public sealed partial class SoloMenu
         "....++...", "...++++..", "..++..++.", ".++....++", "+++++++++",
         ".##...##.", ".##.#.##.", ".#######."
     };
+    private static readonly string[][] TabGlyphs =
+    {
+        new[] { ".##.##.", "#######", "#######", ".#####.", "..###..", "...#..." },
+        new[] { "..###..", ".#...#.", "#..#..#", "#..#..#", ".#...#.", "..###.." },
+        new[] { ".#####.", "#.....#", "#######", "#..#..#", "#.....#", "#######" },
+        new[] { "....#..", "...##..", "..###..", ".#####.", "..##...", "..#...." },
+        new[] { "..###..", ".#...#.", ".#.#.#.", ".#...#.", "..###..", ".#...#." },
+        new[] { "..###..", "..#.#..", "#######", "#.....#", "#.###.#", "#######" },
+        new[] { "##.....", ".##..##", "..####.", "...##..", "..##...", ".##...." }
+    };
 
     private Font interfaceFont;
     private Texture2D[] themeTextures;
@@ -136,6 +146,7 @@ public sealed partial class SoloMenu
         if (Event.current.type != EventType.Repaint)
             return;
         Color previous = GUI.color;
+        color.a *= previous.a;
         GUI.color = color;
         GUI.DrawTexture(rect, Texture2D.whiteTexture);
         GUI.color = previous;
@@ -146,6 +157,7 @@ public sealed partial class SoloMenu
         if (Event.current.type != EventType.Repaint)
             return;
         Color previous = GUI.color;
+        color.a *= previous.a;
         GUI.color = color;
         shape.Draw(rect, GUIContent.none, false, false, false, false);
         GUI.color = previous;
@@ -156,11 +168,15 @@ public sealed partial class SoloMenu
         GUI.Label(new Rect(218, 26, 714, 42), label, title);
         GUI.Label(new Rect(220, 72, 709, 22), description, muted);
         Fill(new Rect(219, 100, 713, 1), Line);
+        float sheen = MotionProgress(pageStarted, TabDuration, Time.realtimeSinceStartup, reduceMotion.Value);
+        Fill(new Rect(219, 100, Mathf.Lerp(27f, 74f, sheen), 2), Accent);
     }
 
     private void DrawMark()
     {
-        Paint(new Rect(21, 23, 48, 48), card, Raised);
+        float intro = MotionProgress(entryStarted, EntryDuration, Time.realtimeSinceStartup, reduceMotion.Value);
+        float lift = (1f - intro) * 5f;
+        Paint(new Rect(21, 23, 48, 48), card, Color.Lerp(Hover, Raised, intro));
         for (int y = 0; y < MarkRows.Length; y++)
         {
             string row = MarkRows[y];
@@ -168,9 +184,20 @@ public sealed partial class SoloMenu
             {
                 char pixel = row[x];
                 if (pixel != '.')
-                    Fill(new Rect(27 + x * 4, 31 + y * 4, 4, 4), pixel == '+' ? Accent : Copper);
+                    Fill(new Rect(27 + x * 4, 31 + y * 4 + lift, 4, 4), pixel == '+' ? Accent : Copper);
             }
         }
+    }
+
+    private void DrawTabGlyph(int tabIndex, float x, float y, Color color)
+    {
+        if (Event.current.type != EventType.Repaint)
+            return;
+        string[] glyph = TabGlyphs[tabIndex];
+        for (int row = 0; row < glyph.Length; row++)
+            for (int column = 0; column < glyph[row].Length; column++)
+                if (glyph[row][column] == '#')
+                    Fill(new Rect(x + column * 2f, y + row * 2f, 2f, 2f), color);
     }
 
     private void Card(Rect rect, string label)
@@ -182,7 +209,8 @@ public sealed partial class SoloMenu
     private bool Button(Rect rect, string label, bool primary = false, bool nav = false)
     {
         bool hovering = GUI.enabled && rect.Contains(Event.current.mousePosition);
-        Color color = primary ? (hovering ? AccentHover : Accent) : (hovering ? Hover : Raised);
+        float hover = AnimateControl(buttonHover, rect, hovering ? 1f : 0f, 0f);
+        Color color = primary ? Color.Lerp(Accent, AccentHover, hover) : Color.Lerp(Raised, Hover, hover);
         if (!GUI.enabled)
             color = Raised;
         Paint(rect, smallRound, color);
@@ -219,12 +247,14 @@ public sealed partial class SoloMenu
     private bool Toggle(Rect rect, string label, string shortcut, bool active)
     {
         bool clicked = Button(rect, "");
-        GUI.Label(new Rect(rect.x + 12, rect.y, rect.width - 76, rect.height), label, body);
+        float textWidth = shortcut.Length == 0 ? rect.width - 53f : rect.width - 76f;
+        GUI.Label(new Rect(rect.x + 12, rect.y, textWidth, rect.height), label, body);
         GUI.Label(new Rect(rect.xMax - 95, rect.y, 38, rect.height), shortcut, rightSmall);
         var track = new Rect(rect.xMax - 46, rect.y + (rect.height - 18) / 2f, 35, 18);
-        Paint(track, smallRound, active ? Accent : Line);
-        Paint(new Rect(track.x + (active ? 19 : 3), track.y + 3, 13, 12), smallRound,
-            active ? DarkText : Text);
+        float position = AnimateControl(togglePosition, rect, active ? 1f : 0f, active ? 1f : 0f);
+        Paint(track, smallRound, Color.Lerp(Line, Accent, position));
+        Paint(new Rect(track.x + Mathf.Lerp(3f, 19f, position), track.y + 3, 13, 12), smallRound,
+            Color.Lerp(Text, DarkText, position));
         return clicked ? !active : active;
     }
 

@@ -10,6 +10,8 @@ A single-player sandbox menu for Muck on Windows, with free crafting, a virtual 
 2. Run [Install-MuckFieldKit-Online.cmd](https://github.com/Manixpcshot/muck-solo-menu/releases/latest/download/Install-MuckFieldKit-Online.cmd). It finds the Steam game folder, downloads the latest stable DLL from GitHub, checks its SHA-256 digest, and installs BepInEx 5 if needed. Run the same file again to update. If detection fails, paste the directory Steam shows under **Muck → Manage → Browse local files**.
 3. Open Muck through Steam, host a lobby by yourself, and start the game. Press **F5** after spawning. **F5** or **Esc** closes the menu.
 
+Use **Reduce motion** in the sidebar for instant transitions. The setting is saved between sessions.
+
 For manual installation, install [BepInExPack for Muck](https://thunderstore.io/c/muck/p/BepInEx/BepInExPack_Muck/), then place the release's `MuckSoloMenu.dll` in `Muck/BepInEx/plugins/`. To remove the mod, close Muck and delete that DLL.
 
 ## Menu

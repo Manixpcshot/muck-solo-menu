@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.5.0
+
+- Added animated menu entry, tab motion, hover and toggle transitions, feedback, and pixel icons.
+- Added a saved Reduce motion setting. UI animations continue while the solo world is paused.
+- Fixed overcharging when purchases use several physical coin stacks.
+- Fixed pause cleanup on game-state transitions and stale delete confirmations when leaving kit profiles.
+
 ## 2.4.0
 
 - Added Workshop's Ship supply assist. Each repair prompt shows the missing quantities for that ship part. Interact once to collect the shortage and again to fit the supplies.

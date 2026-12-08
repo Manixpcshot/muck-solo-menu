@@ -3,7 +3,7 @@ using HarmonyLib;
 using System;
 using UnityEngine;
 
-[BepInPlugin(PluginId, "Muck Field Kit", "2.4.0")]
+[BepInPlugin(PluginId, "Muck Field Kit", "2.5.0")]
 public sealed partial class SoloMenu : BaseUnityPlugin
 {
     private const string PluginId = "local.muck.solomenu";
@@ -21,6 +21,7 @@ public sealed partial class SoloMenu : BaseUnityPlugin
     private OtherInput menuInput;
     private CanvasGroup pauseCover;
     private bool pausedByMenu;
+    private float previousTimeScale = 1f;
     private float previousPauseAlpha;
     private bool previousPauseRaycasts;
     private int closedFrame = -1;
@@ -28,6 +29,7 @@ public sealed partial class SoloMenu : BaseUnityPlugin
     private void Awake()
     {
         instance = this;
+        reduceMotion = Config.Bind("Interface", "ReduceMotion", false, "Disable menu animations.");
         LoadFavorites();
         LoadKitProfiles();
         harmony = new Harmony(PluginId);
@@ -87,6 +89,12 @@ public sealed partial class SoloMenu : BaseUnityPlugin
         if (!open)
             return;
 
+        if (!HasLivingPlayer())
+        {
+            CloseMenu();
+            return;
+        }
+
         if (Input.GetKeyDown(KeyCode.F6))
             health = !health;
         if (Input.GetKeyDown(KeyCode.F7))
@@ -106,6 +114,7 @@ public sealed partial class SoloMenu : BaseUnityPlugin
 
         menuInput = input;
         pausedByMenu = !input.paused;
+        previousTimeScale = Time.timeScale;
         if (pausedByMenu)
             input.Pause();
 
@@ -118,6 +127,7 @@ public sealed partial class SoloMenu : BaseUnityPlugin
         pauseCover.blocksRaycasts = false;
         message = "";
         open = true;
+        StartInterfaceMotion();
     }
 
     private void CloseMenu()
@@ -125,14 +135,26 @@ public sealed partial class SoloMenu : BaseUnityPlugin
         if (!open)
             return;
         open = false;
+        confirmDelete = false;
         closedFrame = Time.frameCount;
         if (pauseCover != null)
         {
             pauseCover.alpha = previousPauseAlpha;
             pauseCover.blocksRaycasts = previousPauseRaycasts;
         }
-        if (pausedByMenu && menuInput != null && menuInput.paused && IsSoloGame())
-            menuInput.Unpause();
+        if (pausedByMenu)
+        {
+            if (menuInput != null && menuInput.paused && IsSoloGame())
+            {
+                menuInput.Unpause();
+                Time.timeScale = previousTimeScale;
+            }
+            else if (Time.timeScale == 0f)
+            {
+                // Scene changes can destroy the pause controller before the mod releases its pause.
+                Time.timeScale = previousTimeScale;
+            }
+        }
         pausedByMenu = false;
         menuInput = null;
     }
@@ -230,20 +252,23 @@ public sealed partial class SoloMenu : BaseUnityPlugin
     [HarmonyPrefix]
     private static bool ChargeForPurchase(InventoryUI __instance, int amount)
     {
-        if (instance == null || !IsSoloGame() || amount <= 0)
+        if (instance == null || !IsSoloGame())
             return true;
-        if (instance.freePurchases)
+        if (amount <= 0 || instance.freePurchases)
             return false;
-        if (instance.walletCredits == 0)
+        if (__instance.cells == null)
             return true;
-        int fromWallet = Math.Min(amount, instance.walletCredits);
-        instance.walletCredits -= fromWallet;
-        if (fromWallet < amount && ItemManager.Instance != null)
-        {
-            InventoryItem coin = ItemManager.Instance.GetItemByName("Coin");
-            if (coin != null)
-                RemoveFromInventory(__instance, coin, amount - fromWallet);
-        }
+
+        InventoryItem coin = ItemManager.Instance == null ? null : ItemManager.Instance.GetItemByName("Coin");
+        int fromBag = Math.Max(0, amount - instance.walletCredits);
+        if (fromBag > 0 && coin == null)
+            return instance.walletCredits == 0;
+        if (fromBag > 0 && CountItem(__instance, coin) < fromBag)
+            return false;
+
+        instance.walletCredits -= amount - fromBag;
+        if (fromBag > 0)
+            RemoveFromInventory(__instance, coin, fromBag);
         return false;
     }
 }
