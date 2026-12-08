@@ -1,15 +1,33 @@
-[CmdletBinding()]
+[CmdletBinding(DefaultParameterSetName = 'Plugin')]
 param(
-    [Parameter(Mandatory)]
+    [Parameter(Mandatory, ParameterSetName = 'Plugin')]
     [string] $GamePath,
 
+    [Parameter(ParameterSetName = 'Plugin')]
     [string] $BepInExPath,
+
+    [Parameter(Mandatory, ParameterSetName = 'Online')]
+    [switch] $OnlineOnly,
 
     [string] $OutputPath = (Join-Path (Split-Path -Parent $PSScriptRoot) 'dist')
 )
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
+$output = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputPath)
+[void][IO.Directory]::CreateDirectory($output)
+$template = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'Install-MuckSoloMenu.template'))
+
+function Write-Installer([string] $Name, [string] $Mode, [string] $Payload) {
+    $content = $template.Replace('__MODE__', $Mode).Replace('__PLUGIN__', $Payload) -replace '\r?\n', "`r`n"
+    $installer = Join-Path $output $Name
+    [IO.File]::WriteAllText($installer, $content, [Text.Encoding]::ASCII)
+    Write-Host "Built $installer"
+}
+
+Write-Installer 'Install-MuckFieldKit-Online.cmd' 'online' ''
+if ($OnlineOnly) { return }
+
 $managed = Join-Path (Resolve-Path -LiteralPath $GamePath).ProviderPath 'Muck_Data\Managed'
 if (-not $BepInExPath) { $BepInExPath = Join-Path $GamePath 'BepInEx' }
 $core = Join-Path (Resolve-Path -LiteralPath $BepInExPath).ProviderPath 'core'
@@ -37,8 +55,6 @@ $references = foreach ($assembly in $assemblies) {
     '/r:' + $assembly
 }
 
-$output = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputPath)
-[void][IO.Directory]::CreateDirectory($output)
 $dll = Join-Path $output 'MuckSoloMenu.dll'
 $sources = Get-ChildItem -LiteralPath (Join-Path $root 'src') -Filter '*.cs' -File | Sort-Object Name |
     ForEach-Object { $_.FullName }
@@ -46,10 +62,6 @@ $sources = Get-ChildItem -LiteralPath (Join-Path $root 'src') -Filter '*.cs' -Fi
 & $compiler /nologo /noconfig /nostdlib+ /target:library /optimize+ /out:$dll $references $sources
 if ($LASTEXITCODE -ne 0) { throw 'Plugin build failed.' }
 
-$template = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'Install-MuckSoloMenu.template'))
 $payload = [Convert]::ToBase64String([IO.File]::ReadAllBytes($dll), 'InsertLineBreaks')
-$content = $template.Replace('__PLUGIN__', $payload) -replace '\r?\n', "`r`n"
-$installer = Join-Path $output 'Install-MuckSoloMenu.cmd'
-[IO.File]::WriteAllText($installer, $content, [Text.Encoding]::ASCII)
 Write-Host "Built $dll"
-Write-Host "Built $installer"
+Write-Installer 'Install-MuckSoloMenu.cmd' 'bundled' $payload

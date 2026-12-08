@@ -6,7 +6,7 @@
 
 ## نصب یا به‌روزرسانی
 
-۱. بازی رو ببند و `Install-MuckSoloMenu.cmd` رو از ریلیز دانلود و اجرا کن. فایل نصب، پوشهٔ بازی رو از Steam پیدا می‌کنه و در صورت نیاز BepInEx رو دریافت و بررسی می‌کنه. اگر مسیر رو پیدا نکرد، آدرس پوشه‌ای رو بده که از **Muck → Manage → Browse local files** باز می‌شه.
+۱. بازی رو ببند و [نصب‌کنندهٔ آنلاین CMD](https://github.com/Manixpcshot/muck-solo-menu/releases/latest/download/Install-MuckFieldKit-Online.cmd) رو اجرا کن. خودش پوشهٔ بازی رو پیدا می‌کنه، آخرین DLL پایدار رو از GitHub می‌گیره و در صورت نیاز BepInEx رو نصب می‌کنه. برای به‌روزرسانی همین فایل رو دوباره اجرا کن. اگر Steam پیدا نشد، مسیر پوشهٔ بازی رو از **Muck → Manage → Browse local files** بگیر.
 
 ۲. بازی رو از Steam باز کن، یه لابی تک‌نفره بساز و بعد از ورود به دنیا **F5** رو بزن. برای بستن منو **F5** یا **Esc** رو بزن.
 

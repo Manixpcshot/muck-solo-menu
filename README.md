@@ -7,7 +7,7 @@ A single-player sandbox menu for Muck on Windows. Muck Field Kit builds on Muck 
 ## Install or update
 
 1. Close Muck.
-2. Download `Install-MuckSoloMenu.cmd` from the latest release and run it. The installer detects the Steam game folder, downloads and verifies the Muck-specific BepInEx 5 package if needed, and installs the plugin. If detection fails, paste the directory Steam shows under **Muck → Manage → Browse local files**.
+2. Run [Install-MuckFieldKit-Online.cmd](https://github.com/Manixpcshot/muck-solo-menu/releases/latest/download/Install-MuckFieldKit-Online.cmd). It finds the Steam game folder, downloads the latest stable DLL from GitHub, checks its SHA-256 digest, and installs BepInEx 5 if needed. Run the same file again to update. If detection fails, paste the directory Steam shows under **Muck → Manage → Browse local files**.
 3. Open Muck through Steam, host a lobby by yourself, and start the game. Press **F5** after spawning. **F5** or **Esc** closes the menu.
 
 For manual installation, install [BepInExPack for Muck](https://thunderstore.io/c/muck/p/BepInEx/BepInExPack_Muck/), then place the release's `MuckSoloMenu.dll` in `Muck/BepInEx/plugins/`. To remove the mod, close Muck and delete that DLL.
@@ -31,6 +31,6 @@ On Windows, use Windows PowerShell or PowerShell 7, a local Steam installation o
 .\scripts\Build.ps1 -GamePath 'D:\SteamLibrary\steamapps\common\Muck'
 ```
 
-By default the build looks for BepInEx in the game folder. To compile with an extracted BepInEx pack instead, pass the path to its `BepInEx` directory using `-BepInExPath`. The plugin DLL and self-contained CMD installer are written to `dist/`.
+By default the build looks for BepInEx in the game folder. To compile with an extracted BepInEx pack instead, pass the path to its `BepInEx` directory using `-BepInExPath`. The DLL, bundled installer, and online installer are written to `dist/`. Use `.\scripts\Build.ps1 -OnlineOnly` to generate only the online installer without a local game installation.
 
 The mod source and installer scripts use the [MIT license](LICENSE). Muck and BepInEx are distributed separately.
