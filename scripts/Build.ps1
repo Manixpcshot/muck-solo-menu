@@ -37,7 +37,7 @@ if (-not (Test-Path -LiteralPath $compiler -PathType Leaf)) {
 }
 
 $gameAssemblies = @(
-    'mscorlib.dll', 'System.dll', 'System.Core.dll', 'netstandard.dll',
+    'mscorlib.dll', 'System.dll', 'System.Core.dll', 'System.Runtime.Serialization.dll', 'System.Xml.dll', 'netstandard.dll',
     'Assembly-CSharp.dll', 'UnityEngine.dll', 'UnityEngine.CoreModule.dll',
     'UnityEngine.InputLegacyModule.dll', 'UnityEngine.IMGUIModule.dll',
     'UnityEngine.TextRenderingModule.dll', 'UnityEngine.UI.dll',

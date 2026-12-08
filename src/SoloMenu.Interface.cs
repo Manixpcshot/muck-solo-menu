@@ -5,9 +5,9 @@ using UnityEngine;
 public sealed partial class SoloMenu
 {
     private const int PageSize = 7;
-    private static readonly string[] Tabs = { "Player", "Money", "Items", "Powerups", "Skin", "Supply kits" };
+    private static readonly string[] Tabs = { "Player", "Money", "Items", "Powerups", "Skin", "Supply kits", "Workshop" };
     private static readonly int[] ItemPresets = { 1, 5, 10, 25 };
-    private static readonly int[] MoneyPresets = { 100, 500, 1000 };
+    private static readonly int[] MoneyPresets = { 1000, 10000, 99999, 1000000 };
     private int tab = 2;
     private int page;
     private int category;
@@ -15,6 +15,9 @@ public sealed partial class SoloMenu
     private string search = "";
     private string itemAmount = "1";
     private string coinAmount = "100";
+    private const int WalletLimit = 999999999;
+    private int walletCredits;
+    private bool physicalCoins;
     private string message = "";
 
     private void OnGUI()
@@ -50,6 +53,7 @@ public sealed partial class SoloMenu
                 case 3: DrawCatalog(true); break;
                 case 4: DrawSkin(); break;
                 case 5: DrawKits(); break;
+                case 6: DrawWorkshop(); break;
             }
 
             if (message.Length != 0)
@@ -88,7 +92,7 @@ public sealed partial class SoloMenu
                 GUI.FocusControl(null);
             }
         }
-        GUI.Label(new Rect(23, 503, 153, 22), "v2.2.0", small);
+        GUI.Label(new Rect(23, 503, 153, 22), "v2.3.0", small);
         if (Button(new Rect(20, 535, 160, 42), "Resume   F5 / Esc"))
             CloseMenu();
     }
@@ -142,31 +146,54 @@ public sealed partial class SoloMenu
 
     private void DrawMoney()
     {
-        Heading("Money", "Choose a coin amount or turn on free purchases.");
+        Heading("Money", "Spend virtual credits or add real coin stacks to your bag.");
         InventoryUI inventory = ReadyInventory();
         InventoryItem coin = catalogSource == null ? null : catalogSource.GetItemByName("Coin");
         bool ready = inventory != null && coin != null;
-        Card(new Rect(218, 110, 347, 244), "Coins in inventory");
-        GUI.Label(new Rect(234, 161, 315, 61), ready ? CountItem(inventory, coin).ToString("N0") : "—", balance);
+        Card(new Rect(218, 110, 347, 277), "Spending balance");
+        long balanceAmount = (long)walletCredits + (ready ? CountItem(inventory, coin) : 0);
+        GUI.Label(new Rect(234, 161, 315, 61), freePurchases ? "∞" : balanceAmount.ToString("N0"), balance);
         DrawSprite(new Rect(481, 164, 53, 53), ready ? coin.sprite : null);
-        freePurchases = Toggle(new Rect(234, 257, 315, 43), "Free purchases", "", freePurchases);
-        GUI.Label(new Rect(234, 307, 315, 25), "Buy items and open chests without spending coins.", small);
+        GUI.Label(new Rect(234, 232, 315, 22), "Wallet: " + walletCredits.ToString("N0"), body);
+        GUI.Label(new Rect(234, 258, 315, 22), "In bag: " + (ready ? CountItem(inventory, coin).ToString("N0") : "—"), body);
+        freePurchases = Toggle(new Rect(234, 296, 315, 43), "Unlimited coins", "", freePurchases);
+        GUI.Label(new Rect(234, 347, 315, 23), "Purchases leave your balance untouched.", small);
 
-        Card(new Rect(580, 110, 352, 244), "Custom amount");
-        int value = Quantity(new Rect(596, 157, 320, 38), ref coinAmount, "Coin amount", 0, 999999, true);
-        for (int i = 0; i < MoneyPresets.Length; i++)
-            if (Button(new Rect(596 + 109 * i, 207, 100, 32), MoneyPresets[i].ToString("N0"), value == MoneyPresets[i]))
-            {
-                coinAmount = MoneyPresets[i].ToString();
-                GUI.FocusControl(null);
-            }
-
-        if (EnabledButton(new Rect(596, 265, 155, 41), "Add coins", true, ready && value > 0))
-            ChangeCoins(inventory, coin, value, false);
-        if (EnabledButton(new Rect(761, 265, 155, 41), "Set total", false, ready && value >= 0))
-            ChangeCoins(inventory, coin, value, true);
+        Card(new Rect(580, 110, 352, 277), "Edit balance");
+        if (Button(new Rect(596, 151, 155, 34), "Wallet", !physicalCoins))
+            physicalCoins = false;
+        if (Button(new Rect(761, 151, 155, 34), "Coin stacks", physicalCoins))
+            physicalCoins = true;
+        int value = Quantity(new Rect(596, 198, 320, 38), ref coinAmount, "Coin amount", 0, WalletLimit, true);
+        bool editable = physicalCoins ? ready : true;
+        if (EnabledButton(new Rect(596, 249, 155, 41), "Add", true, editable && value > 0))
+            EditBalance(inventory, coin, value, false);
+        if (EnabledButton(new Rect(761, 249, 155, 41), "Set selected balance", false, editable && value >= 0))
+            EditBalance(inventory, coin, value, true);
         if (value < 0)
-            GUI.Label(new Rect(596, 314, 320, 22), "Enter a whole number.", warning);
+            GUI.Label(new Rect(596, 302, 320, 22), "Enter a whole number.", warning);
+        GUI.Label(new Rect(596, 347, 320, 23),
+            physicalCoins ? "Coin stacks use inventory slots." : "Wallet credits use no inventory slots.", small);
+
+        Card(new Rect(218, 405, 714, 115), "Quick add to wallet");
+        for (int i = 0; i < MoneyPresets.Length; i++)
+            if (Button(new Rect(234 + 172 * i, 456, 163, 42), "+" + MoneyPresets[i].ToString("N0"),
+                MoneyPresets[i] == 99999))
+                ChangeWallet(MoneyPresets[i], false);
+    }
+
+    private void EditBalance(InventoryUI inventory, InventoryItem coin, int value, bool set)
+    {
+        if (physicalCoins)
+            ChangeCoins(inventory, coin, value, set);
+        else
+            ChangeWallet(value, set);
+    }
+
+    private void ChangeWallet(int value, bool set)
+    {
+        walletCredits = set ? value : (int)Math.Min(WalletLimit, (long)walletCredits + value);
+        message = "Wallet: " + walletCredits.ToString("N0") + " coins.";
     }
 
     private void DrawCatalog(bool isPowerup)
@@ -349,6 +376,9 @@ public sealed partial class SoloMenu
             else
                 GivePowerup(powerup, requested);
         }
+        if (isItem && ActiveProfile != null &&
+            EnabledButton(new Rect(683, 488, 233, 28), "Set target in active kit", false, requested > 0))
+            AddProfileItem(item, requested);
     }
 
     private void SetItemAmount(int amount)
@@ -367,7 +397,7 @@ public sealed partial class SoloMenu
             GUI.FocusControl(null);
         }
         amount = Field(new Rect(rect.x + button + 6, rect.y, rect.width - 2 * button - 12, rect.height),
-            amount, 6, field, true);
+            amount, max.ToString().Length, field, true);
         value = ParseQuantity(amount, min, max);
         if (EnabledButton(new Rect(rect.xMax - button, rect.y, button, rect.height), "+", false, value < max))
         {

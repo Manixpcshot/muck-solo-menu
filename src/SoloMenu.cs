@@ -3,7 +3,7 @@ using HarmonyLib;
 using System;
 using UnityEngine;
 
-[BepInPlugin(PluginId, "Muck Field Kit", "2.2.0")]
+[BepInPlugin(PluginId, "Muck Field Kit", "2.3.0")]
 public sealed partial class SoloMenu : BaseUnityPlugin
 {
     private const string PluginId = "local.muck.solomenu";
@@ -29,9 +29,11 @@ public sealed partial class SoloMenu : BaseUnityPlugin
     {
         instance = this;
         LoadFavorites();
+        LoadKitProfiles();
         harmony = new Harmony(PluginId);
         harmony.PatchAll(typeof(SoloMenu));
         harmony.PatchAll(typeof(MenuInputPatch));
+        harmony.PatchAll(typeof(FreeRepairsPatch));
     }
 
     private void OnDestroy()
@@ -62,6 +64,8 @@ public sealed partial class SoloMenu : BaseUnityPlugin
             CloseMenu();
             RestoreSkin();
             health = stamina = hunger = freePurchases = keepDaylight = noDrowning = false;
+            easyCraft = freeBuild = freeRepair = false;
+            walletCredits = 0;
             speed = jump = 1f;
             catalogSource = null;
             return;
@@ -210,19 +214,36 @@ public sealed partial class SoloMenu : BaseUnityPlugin
     [HarmonyPostfix]
     private static void ShowFreePurchaseBalance(ref int __result)
     {
-        if (FreePurchasesEnabled())
-            __result = Math.Max(__result, 1000000);
+        if (instance != null && IsSoloGame())
+            __result = instance.freePurchases ? int.MaxValue : (int)Math.Min(int.MaxValue, (long)__result + instance.walletCredits);
+    }
+
+    [HarmonyPatch(typeof(ExtraUI), "UpdateMoney")]
+    [HarmonyPostfix]
+    private static void ShowUnlimitedSymbol(ExtraUI __instance)
+    {
+        if (instance != null && instance.freePurchases && __instance.money != null && IsSoloGame())
+            __instance.money.text = "∞";
     }
 
     [HarmonyPatch(typeof(InventoryUI), "UseMoney")]
     [HarmonyPrefix]
-    private static bool ChargeForPurchase()
+    private static bool ChargeForPurchase(InventoryUI __instance, int amount)
     {
-        return !FreePurchasesEnabled();
-    }
-
-    private static bool FreePurchasesEnabled()
-    {
-        return instance != null && instance.freePurchases && IsSoloGame();
+        if (instance == null || !IsSoloGame() || amount <= 0)
+            return true;
+        if (instance.freePurchases)
+            return false;
+        if (instance.walletCredits == 0)
+            return true;
+        int fromWallet = Math.Min(amount, instance.walletCredits);
+        instance.walletCredits -= fromWallet;
+        if (fromWallet < amount && ItemManager.Instance != null)
+        {
+            InventoryItem coin = ItemManager.Instance.GetItemByName("Coin");
+            if (coin != null)
+                RemoveFromInventory(__instance, coin, amount - fromWallet);
+        }
+        return false;
     }
 }

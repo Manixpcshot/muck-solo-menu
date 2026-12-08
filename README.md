@@ -1,6 +1,6 @@
 # Muck Field Kit
 
-A single-player sandbox menu for Muck on Windows. Muck Field Kit builds on Muck Solo Menu with saved favorites, supply kits, and world controls.
+A single-player sandbox menu for Muck on Windows, with free crafting, a virtual wallet, custom kit profiles, and world controls.
 
 [Download the latest release](https://github.com/Manixpcshot/muck-solo-menu/releases/latest) · [راهنمای فارسی](README.fa.md)
 
@@ -17,11 +17,20 @@ For manual installation, install [BepInExPack for Muck](https://thunderstore.io/
 | Tab | Controls |
 | --- | --- |
 | Items | Search by name or #ID, filter by type, or show favorites. The star on the selected item saves it between sessions. Choose a quantity or a full **Stack**. The menu shows how much fits before adding it. |
-| Money | Add coins, set an exact inventory balance if space allows, or enable free purchases. |
+| Money | Add or set your virtual wallet without using inventory space, edit physical coin stacks, or turn on unlimited coins. Quick add includes **+99,999**. Paid purchases spend wallet credits first. Wallet credits apply to the current world. |
 | Powerups | Search, favorite, and apply powerups with a custom quantity. |
 | Skin | Choose a preset or set separate RGB colors for the body and hair. See the avatar in the inventory preview. |
 | Player | Toggle God Mode, infinite stamina, infinite food, or protection from drowning. Adjust movement and jump up to 4×, refill stats, set midday or midnight, or hold daylight while the day counter advances. F6–F8 toggle the original survival options while the menu is open. |
-| Supply kits | Top up the Trailhead, Camp Builder, or Ranger kit. Items you already carry count toward the kit, and the menu reports if you run out of inventory space. |
+| Supply kits | Top up the Trailhead, Camp Builder, or Ranger kit, or create a named personal kit. Kits add the missing quantities and report when space runs out. |
+| Workshop | **Easy Craft** reveals all recipes at the current station and crafts them without ingredients. Enable reusable building pieces or free repairs separately. Building still requires the first piece in your hotbar. |
+
+### Personal kit profiles
+
+1. Open **Supply kits → My kit profiles**, type a name, and choose **Create new**.
+2. Use **Merge bag** to bring in the items you carry, or use **Pick items**. From the Items catalog, choose a quantity and select **Set target in active kit**.
+3. Use **Load kit** to top up those supplies. You can also **Save current options** and **Apply saved options** separately.
+
+Profiles are stored in the mod's local BepInEx configuration and can be used in other solo worlds.
 
 ## Build from source
 

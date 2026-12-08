@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.0
+
+- Added Workshop controls for free crafting, reusable building pieces, and free repairs.
+- Added a virtual wallet, unlimited coins, and quick additions up to one million, including +99,999.
+- Added persistent named kit profiles with bag capture, catalog targets, and saved gameplay options.
+
 ## 2.2.0
 
 - Introduced the Field Kit name, a new emblem, and a slate and mint interface.

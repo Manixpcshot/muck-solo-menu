@@ -109,6 +109,17 @@ public sealed partial class SoloMenu
 
     private void DrawKits()
     {
+        if (Button(new Rect(739, 36, 193, 36), personalKits ? "Show preset kits" : "My kit profiles"))
+        {
+            personalKits = !personalKits;
+            message = "";
+            confirmDelete = false;
+        }
+        if (personalKits)
+        {
+            DrawKitProfiles();
+            return;
+        }
         Heading("Supply kits", "Restock a preset to its target amounts. Items you already carry count toward the kit.");
         for (int i = 0; i < Kits.Length; i++)
         {
