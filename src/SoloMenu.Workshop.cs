@@ -98,12 +98,14 @@ public sealed partial class SoloMenu
     private void DrawWorkshop()
     {
         Heading("Workshop", "Craft, place and repair in your solo world.");
-        Card(new Rect(218, 112, 714, 326), "Resource controls");
+        Card(new Rect(218, 112, 714, 410), "Resource controls");
         easyCraft = Toggle(new Rect(234, 162, 682, 42), "Easy Craft", "", easyCraft);
         GUI.Label(new Rect(244, 209, 660, 25), "Reveal all recipes at the current station and craft without materials.", small);
         freeBuild = Toggle(new Rect(234, 249, 682, 42), "Reusable building pieces", "", freeBuild);
         GUI.Label(new Rect(244, 296, 660, 25), "Place a piece without spending it. Keep one copy in your hotbar.", small);
         freeRepair = Toggle(new Rect(234, 336, 682, 42), "Free repairs", "", freeRepair);
         GUI.Label(new Rect(244, 383, 660, 25), "Repair objects and ship parts without supplying materials.", small);
+        shipSupplies = Toggle(new Rect(234, 423, 682, 42), "Ship supply assist", "", shipSupplies);
+        GUI.Label(new Rect(244, 470, 660, 36), "Interact to collect missing ship parts, then interact again to fit them.", small);
     }
 }

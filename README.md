@@ -22,7 +22,11 @@ For manual installation, install [BepInExPack for Muck](https://thunderstore.io/
 | Skin | Choose a preset or set separate RGB colors for the body and hair. See the avatar in the inventory preview. |
 | Player | Toggle God Mode, infinite stamina, infinite food, or protection from drowning. Adjust movement and jump up to 4×, refill stats, set midday or midnight, or hold daylight while the day counter advances. F6–F8 toggle the original survival options while the menu is open. |
 | Supply kits | Top up the Trailhead, Camp Builder, or Ranger kit, or create a named personal kit. Kits add the missing quantities and report when space runs out. |
-| Workshop | **Easy Craft** reveals all recipes at the current station and crafts them without ingredients. Enable reusable building pieces or free repairs separately. Building still requires the first piece in your hotbar. |
+| Workshop | **Easy Craft** reveals all recipes at the current station and crafts them without ingredients. Enable reusable building pieces, free repairs, or ship supply assist separately. |
+
+### Repairing the ship with supply assist
+
+Turn on **Workshop → Ship supply assist** and aim at a damaged part. The interaction prompt shows the exact supplies you still need. Press your normal interact key to collect the missing quantities, then press it again to fit the parts. If you already have enough, the first interaction fits them. The mod equips the first supplied item when a hotbar slot is available. If your bag is full, the prompt shows what you need to make room for.
 
 ### Personal kit profiles
 

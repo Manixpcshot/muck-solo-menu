@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using HarmonyLib;
@@ -40,10 +41,15 @@ public sealed partial class SoloMenu
 
     private static int AddToInventory(InventoryUI inventory, InventoryItem item, int amount)
     {
+        return AddToSlots(inventory.cells, item, amount);
+    }
+
+    private static int AddToSlots(IList<InventoryCell> cells, InventoryItem item, int amount)
+    {
         int remaining = amount;
         if (item.stackable)
         {
-            foreach (InventoryCell cell in inventory.cells)
+            foreach (InventoryCell cell in cells)
             {
                 if (remaining == 0)
                     break;
@@ -59,7 +65,7 @@ public sealed partial class SoloMenu
             }
         }
 
-        foreach (InventoryCell cell in inventory.cells)
+        foreach (InventoryCell cell in cells)
         {
             if (remaining == 0)
                 break;

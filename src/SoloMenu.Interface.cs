@@ -92,7 +92,7 @@ public sealed partial class SoloMenu
                 GUI.FocusControl(null);
             }
         }
-        GUI.Label(new Rect(23, 503, 153, 22), "v2.3.0", small);
+        GUI.Label(new Rect(23, 503, 153, 22), "v2.4.0", small);
         if (Button(new Rect(20, 535, 160, 42), "Resume   F5 / Esc"))
             CloseMenu();
     }

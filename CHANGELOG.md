@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.4.0
+
+- Added Workshop's Ship supply assist. Each repair prompt shows the missing quantities for that ship part. Interact once to collect the shortage and again to fit the supplies.
+- Ship assist equips the first supplied item when a hotbar slot is available and reports when the bag cannot hold the full shortage.
+- Added the ship assist toggle to saved gameplay options.
+
 ## 2.3.0
 
 - Added Workshop controls for free crafting, reusable building pieces, and free repairs.

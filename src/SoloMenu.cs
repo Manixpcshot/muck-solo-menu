@@ -3,7 +3,7 @@ using HarmonyLib;
 using System;
 using UnityEngine;
 
-[BepInPlugin(PluginId, "Muck Field Kit", "2.3.0")]
+[BepInPlugin(PluginId, "Muck Field Kit", "2.4.0")]
 public sealed partial class SoloMenu : BaseUnityPlugin
 {
     private const string PluginId = "local.muck.solomenu";
@@ -64,7 +64,7 @@ public sealed partial class SoloMenu : BaseUnityPlugin
             CloseMenu();
             RestoreSkin();
             health = stamina = hunger = freePurchases = keepDaylight = noDrowning = false;
-            easyCraft = freeBuild = freeRepair = false;
+            easyCraft = freeBuild = freeRepair = shipSupplies = false;
             walletCredits = 0;
             speed = jump = 1f;
             catalogSource = null;
