@@ -39,7 +39,7 @@ if (-not (Test-Path -LiteralPath $compiler -PathType Leaf)) {
 $gameAssemblies = @(
     'mscorlib.dll', 'System.dll', 'System.Core.dll', 'System.Runtime.Serialization.dll', 'System.Xml.dll', 'netstandard.dll',
     'Assembly-CSharp.dll', 'UnityEngine.dll', 'UnityEngine.CoreModule.dll',
-    'UnityEngine.InputLegacyModule.dll', 'UnityEngine.IMGUIModule.dll',
+    'UnityEngine.InputLegacyModule.dll', 'UnityEngine.IMGUIModule.dll', 'UnityEngine.ImageConversionModule.dll',
     'UnityEngine.TextRenderingModule.dll', 'UnityEngine.UI.dll',
     'UnityEngine.UIModule.dll', 'Unity.TextMeshPro.dll'
 )
@@ -56,10 +56,11 @@ $references = foreach ($assembly in $assemblies) {
 }
 
 $dll = Join-Path $output 'MuckSoloMenu.dll'
+$atlas = (Resolve-Path -LiteralPath (Join-Path $root 'assets\field-kit-icons.png')).ProviderPath
 $sources = Get-ChildItem -LiteralPath (Join-Path $root 'src') -Filter '*.cs' -File | Sort-Object Name |
     ForEach-Object { $_.FullName }
 
-& $compiler /nologo /noconfig /nostdlib+ /target:library /optimize+ /out:$dll $references $sources
+& $compiler /nologo /noconfig /nostdlib+ /target:library /optimize+ /out:$dll "/resource:$atlas,MuckFieldKit.Icons" $references $sources
 if ($LASTEXITCODE -ne 0) { throw 'Plugin build failed.' }
 
 $payload = [Convert]::ToBase64String([IO.File]::ReadAllBytes($dll), 'InsertLineBreaks')

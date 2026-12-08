@@ -103,11 +103,12 @@ public sealed partial class SoloMenu
             bool current = i == tab;
             if (Button(rect, "", current) && !current)
                 NavigateTab(i);
-            DrawTabGlyph(i, rect.x + 14, rect.y + 15, current ? DarkText : Accent);
-            GUI.Label(new Rect(rect.x + 37, rect.y, rect.width - 43, rect.height), Tabs[i], current ? navDark : navText);
+            Paint(new Rect(rect.x + 8, rect.y + 5, 33, 32), smallRound, current ? Hover : Panel);
+            DrawAtlasIcon(i + 1, new Rect(rect.x + 9, rect.y + 5, 31, 31));
+            GUI.Label(new Rect(rect.x + 50, rect.y, rect.width - 55, rect.height), Tabs[i], current ? navDark : navText);
         }
         DrawMotionSetting();
-        GUI.Label(new Rect(23, 506, 153, 22), "v2.5.0", small);
+        GUI.Label(new Rect(23, 506, 153, 22), "v2.6.0", small);
         string close = menuInput != null && !pausedByMenu ? "Back to pause" : "Resume   F5 / Esc";
         if (Button(new Rect(20, 535, 160, 42), close))
             CloseMenu();

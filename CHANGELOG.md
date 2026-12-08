@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.6.0
+
+- Added an illustrated Field Kit emblem and seven matching tab icons.
+- Improved button contrast, shadows, and pressed feedback.
+- Embedded the artwork in the plugin DLL so both installers include it.
+
 ## 2.5.0
 
 - Added animated menu entry, tab motion, hover and toggle transitions, feedback, and pixel icons.
