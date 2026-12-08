@@ -57,10 +57,12 @@ $references = foreach ($assembly in $assemblies) {
 
 $dll = Join-Path $output 'MuckSoloMenu.dll'
 $atlas = (Resolve-Path -LiteralPath (Join-Path $root 'assets\field-kit-icons.png')).ProviderPath
+$actions = (Resolve-Path -LiteralPath (Join-Path $root 'assets\field-kit-actions.png')).ProviderPath
 $sources = Get-ChildItem -LiteralPath (Join-Path $root 'src') -Filter '*.cs' -File | Sort-Object Name |
     ForEach-Object { $_.FullName }
 
-& $compiler /nologo /noconfig /nostdlib+ /target:library /optimize+ /out:$dll "/resource:$atlas,MuckFieldKit.Icons" $references $sources
+& $compiler /nologo /noconfig /nostdlib+ /target:library /optimize+ /out:$dll `
+    "/resource:$atlas,MuckFieldKit.Icons" "/resource:$actions,MuckFieldKit.Actions" $references $sources
 if ($LASTEXITCODE -ne 0) { throw 'Plugin build failed.' }
 
 $payload = [Convert]::ToBase64String([IO.File]::ReadAllBytes($dll), 'InsertLineBreaks')

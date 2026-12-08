@@ -43,7 +43,7 @@ public sealed partial class SoloMenu
         {
             GUI.depth = -100;
             GUI.color = Color.white;
-            Fill(new Rect(0, 0, Screen.width, Screen.height), new Color(.019f, .037f, .054f, .76f * entry));
+            Fill(new Rect(0, 0, Screen.width, Screen.height), new Color(.025f, .046f, .032f, .75f * entry));
             Matrix4x4 layout = Matrix4x4.TRS(new Vector3(x, y + scale * 17f * (1f - entry), 0),
                 Quaternion.identity, new Vector3(scale, scale, 1));
             GUI.matrix = layout;
@@ -104,11 +104,11 @@ public sealed partial class SoloMenu
             if (Button(rect, "", current) && !current)
                 NavigateTab(i);
             Paint(new Rect(rect.x + 8, rect.y + 5, 33, 32), smallRound, current ? Hover : Panel);
-            DrawAtlasIcon(i + 1, new Rect(rect.x + 9, rect.y + 5, 31, 31));
+            DrawAtlasIcon(iconAtlas, i + 1, new Rect(rect.x + 9, rect.y + 5, 31, 31));
             GUI.Label(new Rect(rect.x + 50, rect.y, rect.width - 55, rect.height), Tabs[i], current ? navDark : navText);
         }
         DrawMotionSetting();
-        GUI.Label(new Rect(23, 506, 153, 22), "v2.6.0", small);
+        GUI.Label(new Rect(23, 506, 153, 22), "v2.7.0", small);
         string close = menuInput != null && !pausedByMenu ? "Back to pause" : "Resume   F5 / Esc";
         if (Button(new Rect(20, 535, 160, 42), close))
             CloseMenu();
@@ -138,11 +138,11 @@ public sealed partial class SoloMenu
         Card(new Rect(580, 111, 352, 240), "Movement");
         speed = DrawMultiplier(597, 157, "Speed", speed);
         jump = DrawMultiplier(597, 213, "Jump strength", jump);
-        if (Button(new Rect(597, 270, 125, 31), "Reset movement"))
+        if (Button(new Rect(597, 270, 164, 31), "Reset movement", art: ActionArt.Reset))
             speed = jump = 1f;
 
         Card(new Rect(218, 366, 714, 163), "Quick actions");
-        if (Button(new Rect(234, 411, 283, 39), "Refill player stats", true) && HasLivingPlayer())
+        if (Button(new Rect(234, 411, 283, 39), "Refill player stats", true, art: ActionArt.Medkit) && HasLivingPlayer())
         {
             PlayerStatus player = PlayerStatus.Instance;
             player.hp = player.maxHp;
@@ -151,18 +151,18 @@ public sealed partial class SoloMenu
             player.hunger = player.maxHunger;
             message = "Player stats refilled.";
         }
-        if (Button(new Rect(530, 411, 181, 39), "Set midday"))
+        if (Button(new Rect(530, 411, 181, 39), "Set midday", art: ActionArt.Sun))
         {
             DayCycle.time = .25f;
             message = "Time set to midday.";
         }
-        if (Button(new Rect(724, 411, 191, 39), "Set midnight"))
+        if (Button(new Rect(724, 411, 191, 39), "Set midnight", art: ActionArt.Moon))
         {
             keepDaylight = false;
             DayCycle.time = .75f;
             message = "Time set to midnight.";
         }
-        keepDaylight = Toggle(new Rect(234, 465, 315, 38), "Keep daylight", "", keepDaylight);
+        keepDaylight = Toggle(new Rect(234, 465, 315, 38), "Keep daylight", "", keepDaylight, ActionArt.Sun);
         GUI.Label(new Rect(568, 466, 343, 36), "The day counter continues while the sun stays up.", small);
     }
 
@@ -182,14 +182,17 @@ public sealed partial class SoloMenu
         Card(new Rect(218, 110, 347, 277), "Spending balance");
         long balanceAmount = (long)walletCredits + (ready ? CountItem(inventory, coin) : 0);
         GUI.Label(new Rect(234, 161, 315, 61), freePurchases ? "∞" : balanceAmount.ToString("N0"), balance);
-        DrawSprite(new Rect(481, 164, 53, 53), ready ? coin.sprite : null);
+        if (physicalCoins)
+            DrawSprite(new Rect(481, 164, 53, 53), ready ? coin.sprite : null);
+        else
+            DrawAtlasIcon(actionAtlas, (int)ActionArt.Wallet, new Rect(474, 155, 67, 67));
         GUI.Label(new Rect(234, 232, 315, 22), "Wallet: " + walletCredits.ToString("N0"), body);
         GUI.Label(new Rect(234, 258, 315, 22), "In bag: " + (ready ? CountItem(inventory, coin).ToString("N0") : "—"), body);
         freePurchases = Toggle(new Rect(234, 296, 315, 43), "Unlimited coins", "", freePurchases);
         GUI.Label(new Rect(234, 347, 315, 23), "Purchases leave your balance untouched.", small);
 
         Card(new Rect(580, 110, 352, 277), "Edit balance");
-        if (Button(new Rect(596, 151, 155, 34), "Wallet", !physicalCoins))
+        if (Button(new Rect(596, 151, 155, 34), "Wallet", !physicalCoins, art: ActionArt.Wallet))
             physicalCoins = false;
         if (Button(new Rect(761, 151, 155, 34), "Coin stacks", physicalCoins))
             physicalCoins = true;
@@ -207,7 +210,7 @@ public sealed partial class SoloMenu
         Card(new Rect(218, 405, 714, 115), "Quick add to wallet");
         for (int i = 0; i < MoneyPresets.Length; i++)
             if (Button(new Rect(234 + 172 * i, 456, 163, 42), "+" + MoneyPresets[i].ToString("N0"),
-                MoneyPresets[i] == 99999))
+                MoneyPresets[i] == 99999, art: MoneyPresets[i] == 99999 ? ActionArt.Wallet : ActionArt.None, warm: true))
                 ChangeWallet(MoneyPresets[i], false);
     }
 
@@ -237,7 +240,7 @@ public sealed partial class SoloMenu
             page = 0;
             selectedId = -1;
         }
-        if (Button(new Rect(528, 125, 125, 36), "★  Favorites", favoritesOnly))
+        if (Button(new Rect(528, 125, 125, 36), "Favorites", favoritesOnly, art: ActionArt.Favorite, warm: true))
         {
             favoritesOnly = !favoritesOnly;
             page = 0;
@@ -340,7 +343,7 @@ public sealed partial class SoloMenu
         DrawSprite(new Rect(rect.x + 8, rect.y + 5, 25, 25), icon);
         GUI.Label(new Rect(rect.x + 41, rect.y, 211, 35), name, body);
         if (favorite)
-            GUI.Label(new Rect(rect.x + 242, rect.y, 24, 35), "★", rightAccent);
+            DrawAtlasIcon(actionAtlas, (int)ActionArt.Favorite, new Rect(rect.x + 244, rect.y + 8, 19, 19));
         GUI.Label(new Rect(rect.x + 273, rect.y, 125, 35), type + "   #" + id, rightSmall);
     }
 
@@ -371,7 +374,8 @@ public sealed partial class SoloMenu
         Paint(new Rect(683, 192, 58, 58), card, Raised);
         DrawSprite(new Rect(690, 199, 44, 44), sprite);
         GUI.Label(new Rect(751, 190, 126, 42), name, itemTitle);
-        if (Button(new Rect(882, 196, 34, 30), favorite ? "★" : "☆", favorite))
+        if (Button(new Rect(882, 196, 34, 30), favorite ? "" : "☆", favorite,
+            art: favorite ? ActionArt.Favorite : ActionArt.None, warm: true))
             ToggleFavorite(favoriteType, entry);
         GUI.Label(new Rect(751, 231, 163, 20), isItem ? item.type + "  #" + item.id : powerup.tier + "  #" + powerup.id, small);
         Fill(new Rect(683, 265, 233, 1), Line);
@@ -406,7 +410,7 @@ public sealed partial class SoloMenu
                 GivePowerup(powerup, requested);
         }
         if (isItem && ActiveProfile != null &&
-            EnabledButton(new Rect(683, 488, 233, 28), "Set target in active kit", false, requested > 0))
+            EnabledButton(new Rect(683, 488, 233, 28), "Set target in active kit", false, requested > 0, ActionArt.Blueprint))
             AddProfileItem(item, requested);
     }
 
@@ -467,7 +471,7 @@ public sealed partial class SoloMenu
         hairColor = DrawColor(596, 308, hairColor);
         if (Button(new Rect(218, 479, 225, 42), "Apply custom colors", true))
             message = ApplySkin() ? "Custom skin applied." : "Character preview is unavailable.";
-        if (Button(new Rect(454, 479, 168, 42), "Restore default"))
+        if (Button(new Rect(454, 479, 168, 42), "Restore default", art: ActionArt.Reset))
         {
             RestoreSkin();
             message = "Default skin restored.";

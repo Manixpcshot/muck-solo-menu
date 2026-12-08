@@ -4,24 +4,29 @@ using UnityEngine.Sprites;
 
 public sealed partial class SoloMenu
 {
-    private static readonly Color32 Background = new Color32(20, 33, 40, 255);
-    private static readonly Color32 Sidebar = new Color32(15, 26, 34, 255);
-    private static readonly Color32 Panel = new Color32(25, 43, 50, 255);
-    private static readonly Color32 Raised = new Color32(33, 55, 62, 255);
-    private static readonly Color32 Hover = new Color32(43, 71, 76, 255);
-    private static readonly Color32 Line = new Color32(57, 87, 91, 255);
-    private static readonly Color32 Accent = new Color32(158, 234, 205, 255);
-    private static readonly Color32 AccentHover = new Color32(194, 248, 224, 255);
-    private static readonly Color32 Copper = new Color32(246, 184, 115, 255);
-    private static readonly Color32 Text = new Color32(247, 241, 220, 255);
-    private static readonly Color32 Secondary = new Color32(181, 207, 204, 255);
-    private static readonly Color32 DarkText = new Color32(17, 38, 40, 255);
-    private static readonly Color32 ButtonShadow = new Color32(10, 23, 29, 255);
-    private static readonly Color32 ButtonLip = new Color32(86, 124, 125, 185);
-    private static readonly Color32 PrimaryLip = new Color32(225, 253, 231, 220);
+    private static readonly Color32 Background = new Color32(25, 35, 29, 255);
+    private static readonly Color32 Sidebar = new Color32(19, 28, 23, 255);
+    private static readonly Color32 Panel = new Color32(32, 46, 37, 255);
+    private static readonly Color32 Raised = new Color32(42, 59, 47, 255);
+    private static readonly Color32 Hover = new Color32(57, 76, 57, 255);
+    private static readonly Color32 Line = new Color32(77, 95, 71, 255);
+    private static readonly Color32 Accent = new Color32(173, 219, 180, 255);
+    private static readonly Color32 AccentHover = new Color32(199, 236, 196, 255);
+    private static readonly Color32 Copper = new Color32(232, 179, 111, 255);
+    private static readonly Color32 CopperHover = new Color32(249, 203, 140, 255);
+    private static readonly Color32 Text = new Color32(249, 242, 222, 255);
+    private static readonly Color32 Secondary = new Color32(198, 207, 182, 255);
+    private static readonly Color32 DarkText = new Color32(28, 40, 28, 255);
+    private static readonly Color32 ButtonShadow = new Color32(13, 23, 17, 255);
+    private static readonly Color32 ButtonLip = new Color32(113, 135, 98, 155);
+    private static readonly Color32 PrimaryLip = new Color32(246, 255, 224, 205);
+
+    private enum ActionArt { None = -1, Medkit, Sun, Moon, Wallet, Favorite, Anchor, Blueprint, Reset }
 
     private Font interfaceFont;
     private Texture2D iconAtlas;
+    private Texture2D actionAtlas;
+    private Texture2D headerWash;
     private Texture2D[] themeTextures;
     private GUIStyle shell, card, smallRound;
     private GUIStyle brand, title, section, body, muted, small, wrappedSmall, centered, rightSmall, rightAccent, warning, balance, itemTitle;
@@ -33,7 +38,9 @@ public sealed partial class SoloMenu
             return;
 
         interfaceFont = Font.CreateDynamicFontFromOSFont(new[] { "Segoe UI", "Arial" }, 16);
-        LoadIconAtlas();
+        iconAtlas = LoadIconAtlas("MuckFieldKit.Icons");
+        actionAtlas = LoadIconAtlas("MuckFieldKit.Actions");
+        headerWash = CreateHeaderWash();
         themeTextures = new[] { RoundedTexture(16), RoundedTexture(10), RoundedTexture(6) };
         shell = Shape(themeTextures[0], 16);
         card = Shape(themeTextures[1], 10);
@@ -51,7 +58,7 @@ public sealed partial class SoloMenu
         rightSmall = Label(12, Secondary, false, TextAnchor.MiddleRight);
         rightAccent = Label(14, Accent, true, TextAnchor.MiddleRight);
         warning = Label(12, Copper);
-        balance = Label(45, Accent, true);
+        balance = Label(45, Copper, true);
         itemTitle = Label(15, Text, true);
         itemTitle.wordWrap = true;
         buttonText = Label(13, Text, true, TextAnchor.MiddleCenter);
@@ -132,35 +139,60 @@ public sealed partial class SoloMenu
             Destroy(interfaceFont);
         if (iconAtlas != null)
             Destroy(iconAtlas);
+        if (actionAtlas != null)
+            Destroy(actionAtlas);
+        if (headerWash != null)
+            Destroy(headerWash);
     }
 
-    private void LoadIconAtlas()
+    private Texture2D LoadIconAtlas(string name)
     {
-        using (Stream stream = typeof(SoloMenu).Assembly.GetManifestResourceStream("MuckFieldKit.Icons"))
+        using (Stream stream = typeof(SoloMenu).Assembly.GetManifestResourceStream(name))
         {
-            if (stream == null)
+            if (stream != null)
             {
-                Logger.LogWarning("Field Kit icon atlas was not embedded.");
-                return;
-            }
-            using (var bytes = new MemoryStream())
-            {
-                stream.CopyTo(bytes);
-                var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false)
+                using (var bytes = new MemoryStream())
                 {
-                    wrapMode = TextureWrapMode.Clamp,
-                    filterMode = FilterMode.Bilinear,
-                    hideFlags = HideFlags.HideAndDontSave
-                };
-                if (ImageConversion.LoadImage(texture, bytes.ToArray(), true))
-                    iconAtlas = texture;
-                else
-                {
+                    stream.CopyTo(bytes);
+                    var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false)
+                    {
+                        wrapMode = TextureWrapMode.Clamp,
+                        filterMode = FilterMode.Bilinear,
+                        hideFlags = HideFlags.HideAndDontSave
+                    };
+                    if (ImageConversion.LoadImage(texture, bytes.ToArray(), true))
+                        return texture;
                     Destroy(texture);
-                    Logger.LogWarning("Field Kit icon atlas could not be decoded.");
                 }
             }
+            Logger.LogWarning("Could not load Field Kit artwork: " + name);
+            return null;
         }
+    }
+
+    private static Texture2D CreateHeaderWash()
+    {
+        const int width = 64;
+        const int height = 16;
+        var pixels = new Color32[width * height];
+        for (int y = 0; y < height; y++)
+        for (int x = 0; x < width; x++)
+        {
+            float across = (float)x / (width - 1);
+            float fade = Mathf.Sin((float)y / (height - 1) * Mathf.PI);
+            Color tint = Color.Lerp(Accent, Copper, across);
+            tint.a = .13f * Mathf.Sin(across * Mathf.PI) * fade;
+            pixels[y * width + x] = tint;
+        }
+        var texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
+        {
+            wrapMode = TextureWrapMode.Clamp,
+            filterMode = FilterMode.Bilinear,
+            hideFlags = HideFlags.HideAndDontSave
+        };
+        texture.SetPixels32(pixels);
+        texture.Apply(false, true);
+        return texture;
     }
 
     private static void Fill(Rect rect, Color color)
@@ -187,11 +219,13 @@ public sealed partial class SoloMenu
 
     private void Heading(string label, string description)
     {
+        if (Event.current.type == EventType.Repaint)
+            GUI.DrawTexture(new Rect(212, 19, 720, 81), headerWash);
         GUI.Label(new Rect(218, 26, 714, 42), label, title);
         GUI.Label(new Rect(220, 72, 709, 22), description, muted);
         Fill(new Rect(219, 100, 713, 1), Line);
         float sheen = MotionProgress(pageStarted, TabDuration, Time.realtimeSinceStartup, reduceMotion.Value);
-        Fill(new Rect(219, 100, Mathf.Lerp(27f, 74f, sheen), 2), Accent);
+        Fill(new Rect(219, 100, Mathf.Lerp(27f, 74f, sheen), 2), Copper);
     }
 
     private void DrawMark()
@@ -199,15 +233,19 @@ public sealed partial class SoloMenu
         float intro = MotionProgress(entryStarted, EntryDuration, Time.realtimeSinceStartup, reduceMotion.Value);
         float lift = (1f - intro) * 5f;
         Paint(new Rect(19, 20, 53, 53), card, Color.Lerp(Hover, Raised, intro));
-        DrawAtlasIcon(0, new Rect(19, 20 + lift, 53, 53));
+        DrawAtlasIcon(iconAtlas, 0, new Rect(19, 20 + lift, 53, 53));
     }
 
-    private void DrawAtlasIcon(int tile, Rect rect)
+    private static void DrawAtlasIcon(Texture2D atlas, int tile, Rect rect)
     {
-        if (Event.current.type != EventType.Repaint || iconAtlas == null)
+        if (Event.current.type != EventType.Repaint || atlas == null)
             return;
         var uv = new Rect((tile % 4) * .25f, tile < 4 ? .5f : 0f, .25f, .5f);
-        GUI.DrawTextureWithTexCoords(rect, iconAtlas, uv);
+        Color previous = GUI.color;
+        if (!GUI.enabled)
+            GUI.color = new Color(previous.r, previous.g, previous.b, previous.a * .55f);
+        GUI.DrawTextureWithTexCoords(rect, atlas, uv);
+        GUI.color = previous;
     }
 
     private void Card(Rect rect, string label)
@@ -216,11 +254,13 @@ public sealed partial class SoloMenu
         GUI.Label(new Rect(rect.x + 16, rect.y + 13, rect.width - 32, 24), label, section);
     }
 
-    private bool Button(Rect rect, string label, bool primary = false, bool nav = false)
+    private bool Button(Rect rect, string label, bool primary = false, bool nav = false,
+        ActionArt art = ActionArt.None, bool warm = false)
     {
         bool hovering = GUI.enabled && rect.Contains(Event.current.mousePosition);
         float hover = AnimateControl(buttonHover, rect, hovering ? 1f : 0f, 0f);
-        Color color = primary ? Color.Lerp(Accent, AccentHover, hover) : Color.Lerp(Raised, Hover, hover);
+        Color color = primary ? Color.Lerp(warm ? Copper : Accent, warm ? CopperHover : AccentHover, hover) :
+            Color.Lerp(Raised, Hover, hover);
         if (!GUI.enabled)
             color = Color.Lerp(Panel, Raised, .55f);
         bool pressed = hovering && Input.GetMouseButton(0);
@@ -230,16 +270,29 @@ public sealed partial class SoloMenu
         if (GUI.enabled && !pressed)
             Fill(new Rect(face.x + 7f, face.y + 1f, face.width - 14f, 1f), primary ? PrimaryLip : ButtonLip);
         Rect textRect = nav ? new Rect(face.x + 15, face.y, face.width - 30, face.height) : face;
+        GUIStyle style = nav ? (primary ? navDark : navText) : (primary && GUI.enabled ? buttonDark : buttonText);
+        if (art != ActionArt.None)
+        {
+            float size = Mathf.Min(27f, face.height - 5f);
+            float left = face.center.x - size / 2f;
+            if (label.Length != 0)
+            {
+                float textWidth = style.CalcSize(new GUIContent(label)).x;
+                left = Mathf.Max(face.x + 6f, face.center.x - (size + 4f + textWidth) / 2f);
+                textRect = new Rect(left + size + 4f, face.y, Mathf.Min(textWidth + 2f, face.xMax - left - size - 7f), face.height);
+            }
+            DrawAtlasIcon(actionAtlas, (int)art, new Rect(left, face.center.y - size / 2f, size, size));
+        }
         if (label.Length != 0)
-            GUI.Label(textRect, label, nav ? (primary ? navDark : navText) : (primary && GUI.enabled ? buttonDark : buttonText));
+            GUI.Label(textRect, label, style);
         return GUI.Button(rect, GUIContent.none, GUIStyle.none);
     }
 
-    private bool EnabledButton(Rect rect, string label, bool primary, bool enabled)
+    private bool EnabledButton(Rect rect, string label, bool primary, bool enabled, ActionArt art = ActionArt.None)
     {
         bool previous = GUI.enabled;
         GUI.enabled = previous && enabled;
-        bool clicked = Button(rect, label, primary);
+        bool clicked = Button(rect, label, primary, art: art);
         GUI.enabled = previous;
         return clicked;
     }
@@ -259,11 +312,14 @@ public sealed partial class SoloMenu
         return entered;
     }
 
-    private bool Toggle(Rect rect, string label, string shortcut, bool active)
+    private bool Toggle(Rect rect, string label, string shortcut, bool active, ActionArt art = ActionArt.None)
     {
         bool clicked = Button(rect, "");
         float textWidth = shortcut.Length == 0 ? rect.width - 53f : rect.width - 76f;
-        GUI.Label(new Rect(rect.x + 12, rect.y, textWidth, rect.height), label, body);
+        float iconWidth = art == ActionArt.None ? 0f : 32f;
+        if (art != ActionArt.None)
+            DrawAtlasIcon(actionAtlas, (int)art, new Rect(rect.x + 10f, rect.center.y - 13f, 26f, 26f));
+        GUI.Label(new Rect(rect.x + 12 + iconWidth, rect.y, textWidth - iconWidth, rect.height), label, body);
         GUI.Label(new Rect(rect.xMax - 95, rect.y, 38, rect.height), shortcut, rightSmall);
         var track = new Rect(rect.xMax - 46, rect.y + (rect.height - 18) / 2f, 35, 18);
         float position = AnimateControl(togglePosition, rect, active ? 1f : 0f, active ? 1f : 0f);

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.7.0
+
+- Added eight illustrated action icons to player controls, money, favorites, kit profiles, and the workshop.
+- Updated the interface to a pine, cream, and amber palette, with amber highlights for money and favorites.
+- Bundled both artwork sets in the DLL.
+
 ## 2.6.0
 
 - Added an illustrated Field Kit emblem and seven matching tab icons.

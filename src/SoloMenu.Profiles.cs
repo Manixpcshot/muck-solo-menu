@@ -257,7 +257,8 @@ public sealed partial class SoloMenu
             NavigateTab(2);
             category = 0;
         }
-        if (EnabledButton(new Rect(777, 208, 139, 34), "Load kit", true, inventory != null && profile.Targets.Count != 0))
+        if (EnabledButton(new Rect(777, 208, 139, 34), "Load kit", true,
+            inventory != null && profile.Targets.Count != 0, ActionArt.Blueprint))
             LoadActiveKit();
 
         int pages = Math.Max(1, (profile.Targets.Count + TargetPageSize - 1) / TargetPageSize);
