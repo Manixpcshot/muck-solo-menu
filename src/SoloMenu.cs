@@ -3,7 +3,7 @@ using HarmonyLib;
 using System;
 using UnityEngine;
 
-[BepInPlugin(PluginId, "Muck Field Kit", "2.8.0")]
+[BepInPlugin(PluginId, "Muck Field Kit", "2.9.0")]
 public sealed partial class SoloMenu : BaseUnityPlugin
 {
     private const string PluginId = "local.muck.solomenu";

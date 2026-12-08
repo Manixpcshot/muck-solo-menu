@@ -6,6 +6,7 @@ public sealed partial class SoloMenu
 {
     private const int PageSize = 7;
     private static readonly string[] Tabs = { "Player", "Money", "Items", "Powerups", "Skin", "Supply kits", "Workshop", "Adventure" };
+    private static readonly float[] TabRows = { 113f, 151f, 209f, 247f, 285f, 323f, 383f, 421f };
     private static readonly int[] ItemPresets = { 1, 5, 10, 25 };
     private static readonly int[] MoneyPresets = { 1000, 10000, 99999, 1000000 };
     private int tab = 2;
@@ -49,9 +50,10 @@ public sealed partial class SoloMenu
             GUI.matrix = layout;
             GUI.color = new Color(1f, 1f, 1f, entry);
             GUI.enabled = oldEnabled && (entry > .80f || Event.current.type == EventType.Repaint);
-            Paint(new Rect(0, 8, width, height), shell, new Color(.008f, .019f, .027f, .50f));
+            Paint(new Rect(0, 11, width, height), shell, new Color(.008f, .019f, .012f, .62f));
             Paint(new Rect(0, 0, width, height), shell, Line);
             Paint(new Rect(1, 1, width - 2, height - 2), shell, Background);
+            Fill(new Rect(205, 20, 1, 560), Line);
             DrawSidebar();
 
             float tabProgress = MotionProgress(pageStarted, TabDuration, now, reduceMotion.Value);
@@ -76,8 +78,8 @@ public sealed partial class SoloMenu
                 GUI.matrix = layout;
                 GUI.color = new Color(1f, 1f, 1f, entry * feedback);
                 Paint(new Rect(218, top, 714, 34), card, Raised);
-                Fill(new Rect(230, top + 9f, 3, 15), Accent);
-                GUI.Label(new Rect(241, top, 677, 34), message, body);
+                Fill(new Rect(230, top + 9f, 3, 15), Copper);
+                GUI.Label(new Rect(245, top, 669, 34), message, body);
             }
         }
         finally
@@ -95,25 +97,35 @@ public sealed partial class SoloMenu
         DrawMark();
         GUI.Label(new Rect(79, 24, 99, 26), "FIELD KIT", brand);
         GUI.Label(new Rect(80, 52, 99, 18), "MUCK  /  SOLO", small);
-        Fill(new Rect(22, 94, 155, 1), Line);
-        Fill(new Rect(23, 94, 36, 1), Copper);
-        Fill(new Rect(18, 121f + indicatorTab * 44f, 2, 20), Accent);
+        Fill(new Rect(22, 86, 155, 1), Line);
+        DrawSidebarGroup(93f, "PLAYER");
+        DrawSidebarGroup(189f, "GEAR & SUPPLIES");
+        DrawSidebarGroup(363f, "WORLD");
+        float activeIndex = Mathf.Clamp(indicatorTab, 0f, TabRows.Length - 1f);
+        int from = Mathf.FloorToInt(activeIndex);
+        int to = Mathf.Min(from + 1, TabRows.Length - 1);
+        float markerY = Mathf.Lerp(TabRows[from], TabRows[to], activeIndex - from);
+        Fill(new Rect(17, markerY + 9f, 2, 16), Copper);
         for (int i = 0; i < Tabs.Length; i++)
         {
-            Rect rect = new Rect(20, 112 + i * 44, 160, 38);
+            Rect rect = new Rect(20, TabRows[i], 160, 34);
             bool current = i == tab;
             if (Button(rect, "", current) && !current)
                 NavigateTab(i);
-            Paint(new Rect(rect.x + 8, rect.y + 4, 33, 30), smallRound, current ? Hover : Panel);
-            DrawAtlasIcon(i == 7 ? actionAtlas : iconAtlas, i == 7 ? (int)ActionArt.Blueprint : i + 1,
-                new Rect(rect.x + 10, rect.y + 4, 29, 29));
-            GUI.Label(new Rect(rect.x + 50, rect.y, rect.width - 55, rect.height), Tabs[i], current ? navDark : navText);
+            Paint(new Rect(rect.x + 8, rect.y + 4, 29, 25), smallRound, current ? Hover : Panel);
+            DrawTabArt(i, new Rect(rect.x + 10, rect.y + 4, 25, 25));
+            GUI.Label(new Rect(rect.x + 46, rect.y, rect.width - 53, rect.height), Tabs[i], current ? navDark : navText);
         }
         DrawMotionSetting();
-        GUI.Label(new Rect(23, 506, 153, 22), "v2.8.0", small);
+        GUI.Label(new Rect(23, 506, 153, 22), "v2.9.0", small);
         string close = menuInput != null && !pausedByMenu ? "Back to pause" : "Resume   F5 / Esc";
         if (Button(new Rect(20, 535, 160, 42), close))
             CloseMenu();
+    }
+
+    private void DrawSidebarGroup(float y, string label)
+    {
+        GUI.Label(new Rect(25, y, 150, 16), label, groupLabel);
     }
 
     private void NavigateTab(int destination)
@@ -235,7 +247,12 @@ public sealed partial class SoloMenu
         Heading(isPowerup ? "Powerups" : "Items",
             isPowerup ? "Choose a powerup to apply it immediately." : "Browse the game catalog and add items to your inventory.");
         GUI.Label(new Rect(218, 103, 319, 20), "Search by name or #ID", small);
-        string query = Field(new Rect(218, 125, 300, 36), search, 64, "Catalog search", false);
+        string query = Field(new Rect(218, 125, 259, 36), search, 64, "Catalog search", false);
+        if (EnabledButton(new Rect(483, 125, 35, 36), "×", false, search.Length > 0))
+        {
+            query = "";
+            GUI.FocusControl("Catalog search");
+        }
         if (query != search)
         {
             search = query;
@@ -292,7 +309,8 @@ public sealed partial class SoloMenu
     private void DrawResults<T>(T[] matches, Func<T, int> id, Action<T, int> drawRow, Action<T> drawSelection)
     {
         Paint(new Rect(218, 176, 435, 350), card, Panel);
-        GUI.Label(new Rect(233, 182, 402, 25), matches.Length + (matches.Length == 1 ? " result" : " results"), small);
+        GUI.Label(new Rect(233, 181, 240, 26), "Catalog", section);
+        GUI.Label(new Rect(458, 181, 178, 26), matches.Length + (matches.Length == 1 ? " result" : " results"), rightSmall);
         int pages = Math.Max(1, (matches.Length + PageSize - 1) / PageSize);
         page = Mathf.Clamp(page, 0, pages - 1);
         int start = page * PageSize;
@@ -373,6 +391,7 @@ public sealed partial class SoloMenu
         bool favorite = IsFavorite(favoriteType, entry);
 
         Paint(new Rect(667, 176, 265, 350), card, Panel);
+        Fill(new Rect(685, 177, 80, 2), Copper);
         Paint(new Rect(683, 192, 58, 58), card, Raised);
         DrawSprite(new Rect(690, 199, 44, 44), sprite);
         GUI.Label(new Rect(751, 190, 126, 42), name, itemTitle);

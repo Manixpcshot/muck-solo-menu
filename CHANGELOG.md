@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.9.0
+
+- Grouped sidebar tabs into Player, Gear & Supplies, and World.
+- Added illustrated page headers and clearer separation between navigation and content.
+- Clarified the catalog header, result count, and selected item panel. Added a clear-search button.
+
 ## 2.8.0
 
 - Added the Adventure tab with a return waypoint for the current solo world.

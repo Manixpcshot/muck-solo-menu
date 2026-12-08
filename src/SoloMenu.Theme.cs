@@ -31,6 +31,7 @@ public sealed partial class SoloMenu
     private GUIStyle shell, card, smallRound;
     private GUIStyle brand, title, section, body, muted, small, wrappedSmall, centered, rightSmall, rightAccent, warning, balance, itemTitle;
     private GUIStyle buttonText, buttonDark, navText, navDark, input, inputCenter, sliderTrack, sliderThumb;
+    private GUIStyle groupLabel;
 
     private void InitTheme()
     {
@@ -52,6 +53,7 @@ public sealed partial class SoloMenu
         body = Label(14, Text);
         muted = Label(14, Secondary);
         small = Label(12, Secondary);
+        groupLabel = Label(11, Copper, true);
         wrappedSmall = Label(13, Secondary);
         wrappedSmall.wordWrap = true;
         centered = Label(13, Text, false, TextAnchor.MiddleCenter);
@@ -221,11 +223,19 @@ public sealed partial class SoloMenu
     {
         if (Event.current.type == EventType.Repaint)
             GUI.DrawTexture(new Rect(212, 19, 720, 81), headerWash);
-        GUI.Label(new Rect(218, 26, 714, 42), label, title);
-        GUI.Label(new Rect(220, 72, 709, 22), description, muted);
+        Paint(new Rect(218, 26, 62, 62), card, Line);
+        Paint(new Rect(219, 27, 60, 60), card, Sidebar);
+        DrawTabArt(tab, new Rect(222, 30, 54, 54));
+        GUI.Label(new Rect(296, 24, 431, 45), label, title);
+        GUI.Label(new Rect(298, 69, 632, 22), description, muted);
         Fill(new Rect(219, 100, 713, 1), Line);
         float sheen = MotionProgress(pageStarted, TabDuration, Time.realtimeSinceStartup, reduceMotion.Value);
         Fill(new Rect(219, 100, Mathf.Lerp(27f, 74f, sheen), 2), Copper);
+    }
+
+    private void DrawTabArt(int index, Rect rect)
+    {
+        DrawAtlasIcon(index == 7 ? actionAtlas : iconAtlas, index == 7 ? (int)ActionArt.Blueprint : index + 1, rect);
     }
 
     private void DrawMark()
