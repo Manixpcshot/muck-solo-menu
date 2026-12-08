@@ -3,7 +3,7 @@ using HarmonyLib;
 using System;
 using UnityEngine;
 
-[BepInPlugin(PluginId, "Muck Solo Menu", "2.1.0")]
+[BepInPlugin(PluginId, "Muck Field Kit", "2.2.0")]
 public sealed partial class SoloMenu : BaseUnityPlugin
 {
     private const string PluginId = "local.muck.solomenu";
@@ -14,6 +14,8 @@ public sealed partial class SoloMenu : BaseUnityPlugin
     private bool stamina;
     private bool hunger;
     private bool freePurchases;
+    private bool keepDaylight;
+    private bool noDrowning;
     private float speed = 1f;
     private float jump = 1f;
     private OtherInput menuInput;
@@ -26,6 +28,7 @@ public sealed partial class SoloMenu : BaseUnityPlugin
     private void Awake()
     {
         instance = this;
+        LoadFavorites();
         harmony = new Harmony(PluginId);
         harmony.PatchAll(typeof(SoloMenu));
         harmony.PatchAll(typeof(MenuInputPatch));
@@ -58,7 +61,7 @@ public sealed partial class SoloMenu : BaseUnityPlugin
         {
             CloseMenu();
             RestoreSkin();
-            health = stamina = hunger = freePurchases = false;
+            health = stamina = hunger = freePurchases = keepDaylight = noDrowning = false;
             speed = jump = 1f;
             catalogSource = null;
             return;
@@ -155,10 +158,19 @@ public sealed partial class SoloMenu : BaseUnityPlugin
 
     [HarmonyPatch(typeof(PlayerStatus), "HandleDamage")]
     [HarmonyPrefix]
-    private static bool AllowDamage(PlayerStatus __instance, int damageTaken)
+    private static bool AllowDamage(PlayerStatus __instance, int damageTaken, int damageType)
     {
-        return damageTaken <= 0 || instance == null || !instance.health ||
-            __instance != PlayerStatus.Instance || !IsSoloGame();
+        return damageTaken <= 0 || instance == null || __instance != PlayerStatus.Instance ||
+            !(instance.health || (instance.noDrowning && damageType == (int)PlayerStatus.DamageType.Drown)) ||
+            !IsSoloGame();
+    }
+
+    [HarmonyPatch(typeof(DayCycle), "Update")]
+    [HarmonyPrefix]
+    private static void HoldDaylight()
+    {
+        if (instance != null && instance.keepDaylight && IsSoloGame())
+            DayCycle.time = .25f;
     }
 
     [HarmonyPatch]

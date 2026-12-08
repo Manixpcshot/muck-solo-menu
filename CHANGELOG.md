@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.2.0
+
+- Introduced the Field Kit name, a new emblem, and a slate and mint interface.
+- Added saved favorites and a Favorites filter to Items and Powerups.
+- Added three supply kits that restock only what is missing.
+- Added drowning protection and a toggle to keep the sun up.
+
 ## 2.1.0
 
 - Redesigned all five tabs with a sidebar, a dedicated selection panel, and clearer controls.

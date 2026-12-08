@@ -1,6 +1,6 @@
-# Muck Solo Menu
+# Muck Field Kit
 
-An open-source sandbox menu for single-player Muck on Windows. Set a coin balance, browse the game's item catalog, grant powerups, customize body and hair colors, and adjust player stats.
+A single-player sandbox menu for Muck on Windows. Muck Field Kit builds on Muck Solo Menu with saved favorites, supply kits, and world controls.
 
 [Download the latest release](https://github.com/Manixpcshot/muck-solo-menu/releases/latest) · [راهنمای فارسی](README.fa.md)
 
@@ -16,11 +16,12 @@ For manual installation, install [BepInExPack for Muck](https://thunderstore.io/
 
 | Tab | Controls |
 | --- | --- |
-| Items | Search the in-game catalog by name or #ID, filter by type, and select an item. Type a quantity, use +/−, choose a preset, or select **Stack** for a full stack. The menu shows how much fits before adding it. |
+| Items | Search by name or #ID, filter by type, or show favorites. The star on the selected item saves it between sessions. Choose a quantity or a full **Stack**. The menu shows how much fits before adding it. |
 | Money | Add coins, set an exact inventory balance if space allows, or enable free purchases. |
-| Powerups | Search, select, and apply powerups with a custom quantity. |
+| Powerups | Search, favorite, and apply powerups with a custom quantity. |
 | Skin | Choose a preset or set separate RGB colors for the body and hair. See the avatar in the inventory preview. |
-| Player | Toggle God Mode, infinite stamina, and infinite food. Adjust movement and jump up to 4×, refill stats, or set the time to midday or midnight. F6–F8 toggle the survival options while the menu is open. |
+| Player | Toggle God Mode, infinite stamina, infinite food, or protection from drowning. Adjust movement and jump up to 4×, refill stats, set midday or midnight, or hold daylight while the day counter advances. F6–F8 toggle the original survival options while the menu is open. |
+| Supply kits | Top up the Trailhead, Camp Builder, or Ranger kit. Items you already carry count toward the kit, and the menu reports if you run out of inventory space. |
 
 ## Build from source
 

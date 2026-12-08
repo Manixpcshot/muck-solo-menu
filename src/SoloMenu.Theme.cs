@@ -3,21 +3,28 @@ using UnityEngine.Sprites;
 
 public sealed partial class SoloMenu
 {
-    private static Color32 Background = new Color32(23, 30, 25, 255);
-    private static Color32 Panel = new Color32(31, 40, 33, 255);
-    private static Color32 Raised = new Color32(43, 53, 43, 255);
-    private static Color32 Hover = new Color32(57, 70, 53, 255);
-    private static Color32 Line = new Color32(67, 82, 63, 255);
-    private static Color32 Accent = new Color32(239, 191, 111, 255);
-    private static Color32 AccentHover = new Color32(255, 207, 135, 255);
-    private static Color32 Text = new Color32(249, 242, 219, 255);
-    private static Color32 Secondary = new Color32(185, 196, 173, 255);
-    private static Color32 DarkText = new Color32(35, 29, 21, 255);
+    private static readonly Color32 Background = new Color32(20, 33, 40, 255);
+    private static readonly Color32 Sidebar = new Color32(15, 26, 34, 255);
+    private static readonly Color32 Panel = new Color32(25, 43, 50, 255);
+    private static readonly Color32 Raised = new Color32(33, 55, 62, 255);
+    private static readonly Color32 Hover = new Color32(43, 71, 76, 255);
+    private static readonly Color32 Line = new Color32(57, 87, 91, 255);
+    private static readonly Color32 Accent = new Color32(158, 234, 205, 255);
+    private static readonly Color32 AccentHover = new Color32(194, 248, 224, 255);
+    private static readonly Color32 Copper = new Color32(246, 184, 115, 255);
+    private static readonly Color32 Text = new Color32(247, 241, 220, 255);
+    private static readonly Color32 Secondary = new Color32(181, 207, 204, 255);
+    private static readonly Color32 DarkText = new Color32(17, 38, 40, 255);
+    private static readonly string[] MarkRows =
+    {
+        "....++...", "...++++..", "..++..++.", ".++....++", "+++++++++",
+        ".##...##.", ".##.#.##.", ".#######."
+    };
 
     private Font interfaceFont;
     private Texture2D[] themeTextures;
     private GUIStyle shell, card, smallRound;
-    private GUIStyle brand, title, section, body, muted, small, centered, rightSmall, rightAccent, warning, balance, itemTitle;
+    private GUIStyle brand, title, section, body, muted, small, wrappedSmall, centered, rightSmall, rightAccent, warning, balance, itemTitle;
     private GUIStyle buttonText, buttonDark, navText, navDark, input, inputCenter, sliderTrack, sliderThumb;
 
     private void InitTheme()
@@ -31,16 +38,18 @@ public sealed partial class SoloMenu
         card = Shape(themeTextures[1], 10);
         smallRound = Shape(themeTextures[2], 6);
 
-        brand = Label(37, Accent, true);
+        brand = Label(21, Text, true);
         title = Label(33, Text, true);
         section = Label(17, Text, true);
         body = Label(14, Text);
         muted = Label(14, Secondary);
         small = Label(12, Secondary);
+        wrappedSmall = Label(13, Secondary);
+        wrappedSmall.wordWrap = true;
         centered = Label(13, Text, false, TextAnchor.MiddleCenter);
         rightSmall = Label(12, Secondary, false, TextAnchor.MiddleRight);
         rightAccent = Label(14, Accent, true, TextAnchor.MiddleRight);
-        warning = Label(12, Accent);
+        warning = Label(12, Copper);
         balance = Label(45, Accent, true);
         itemTitle = Label(15, Text, true);
         itemTitle.wordWrap = true;
@@ -146,6 +155,22 @@ public sealed partial class SoloMenu
     {
         GUI.Label(new Rect(218, 26, 714, 42), label, title);
         GUI.Label(new Rect(220, 72, 709, 22), description, muted);
+        Fill(new Rect(219, 100, 713, 1), Line);
+    }
+
+    private void DrawMark()
+    {
+        Paint(new Rect(21, 23, 48, 48), card, Raised);
+        for (int y = 0; y < MarkRows.Length; y++)
+        {
+            string row = MarkRows[y];
+            for (int x = 0; x < row.Length; x++)
+            {
+                char pixel = row[x];
+                if (pixel != '.')
+                    Fill(new Rect(27 + x * 4, 31 + y * 4, 4, 4), pixel == '+' ? Accent : Copper);
+            }
+        }
     }
 
     private void Card(Rect rect, string label)

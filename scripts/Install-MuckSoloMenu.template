@@ -95,4 +95,4 @@ $plugin = @'
 __PLUGIN__
 '@
 [IO.File]::WriteAllBytes((Join-Path $plugins 'MuckSoloMenu.dll'), [Convert]::FromBase64String($plugin))
-Write-Host 'Muck Solo Menu installed. Start Muck through Steam, host a solo lobby, and press F5 after spawning.'
+Write-Host 'Muck Field Kit installed. Start Muck through Steam, host a solo lobby, and press F5 after spawning.'

@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed partial class SoloMenu
 {
     private const int PageSize = 7;
-    private static readonly string[] Tabs = { "Player", "Money", "Items", "Powerups", "Skin" };
+    private static readonly string[] Tabs = { "Player", "Money", "Items", "Powerups", "Skin", "Supply kits" };
     private static readonly int[] ItemPresets = { 1, 5, 10, 25 };
     private static readonly int[] MoneyPresets = { 100, 500, 1000 };
     private int tab = 2;
@@ -36,7 +36,7 @@ public sealed partial class SoloMenu
         {
             GUI.depth = -100;
             GUI.color = Color.white;
-            Fill(new Rect(0, 0, Screen.width, Screen.height), new Color(.035f, .046f, .037f, .70f));
+            Fill(new Rect(0, 0, Screen.width, Screen.height), new Color(.028f, .051f, .07f, .73f));
             GUI.matrix = Matrix4x4.TRS(new Vector3(x, y, 0), Quaternion.identity, new Vector3(scale, scale, 1));
             Paint(new Rect(0, 0, width, height), shell, Line);
             Paint(new Rect(1, 1, width - 2, height - 2), shell, Background);
@@ -49,6 +49,7 @@ public sealed partial class SoloMenu
                 case 2: DrawCatalog(false); break;
                 case 3: DrawCatalog(true); break;
                 case 4: DrawSkin(); break;
+                case 5: DrawKits(); break;
             }
 
             if (message.Length != 0)
@@ -68,43 +69,47 @@ public sealed partial class SoloMenu
 
     private void DrawSidebar()
     {
-        Fill(new Rect(196, 24, 1, 550), Line);
-        Fill(new Rect(23, 28, 29, 3), Accent);
-        GUI.Label(new Rect(22, 42, 153, 38), "MUCK", brand);
-        GUI.Label(new Rect(24, 84, 150, 21), "Solo menu", muted);
+        Paint(new Rect(8, 8, 184, 585), card, Sidebar);
+        DrawMark();
+        GUI.Label(new Rect(79, 24, 99, 26), "FIELD KIT", brand);
+        GUI.Label(new Rect(80, 52, 99, 18), "MUCK  /  SOLO", small);
+        Fill(new Rect(22, 94, 155, 1), Line);
         for (int i = 0; i < Tabs.Length; i++)
         {
-            Rect rect = new Rect(16, 133 + i * 49, 164, 40);
+            Rect rect = new Rect(20, 112 + i * 51, 160, 42);
             if (Button(rect, Tabs[i], i == tab, true) && i != tab)
             {
                 tab = i;
                 page = 0;
                 search = "";
                 selectedId = -1;
+                favoritesOnly = false;
                 message = "";
                 GUI.FocusControl(null);
             }
         }
-        if (Button(new Rect(16, 535, 164, 40), "Close   F5 / Esc"))
+        GUI.Label(new Rect(23, 503, 153, 22), "v2.2.0", small);
+        if (Button(new Rect(20, 535, 160, 42), "Resume   F5 / Esc"))
             CloseMenu();
     }
 
     private void DrawPlayer()
     {
         Heading("Player", "Adjust survival, movement and the time of day.");
-        Card(new Rect(218, 111, 347, 207), "Survival");
-        health = Toggle(new Rect(234, 155, 315, 39), "God mode", "F6", health);
-        stamina = Toggle(new Rect(234, 205, 315, 39), "Infinite stamina", "F7", stamina);
-        hunger = Toggle(new Rect(234, 255, 315, 39), "Infinite food", "F8", hunger);
+        Card(new Rect(218, 111, 347, 240), "Survival");
+        health = Toggle(new Rect(234, 155, 315, 37), "God mode", "F6", health);
+        stamina = Toggle(new Rect(234, 201, 315, 37), "Infinite stamina", "F7", stamina);
+        hunger = Toggle(new Rect(234, 247, 315, 37), "Infinite food", "F8", hunger);
+        noDrowning = Toggle(new Rect(234, 293, 315, 37), "No drowning damage", "", noDrowning);
 
-        Card(new Rect(580, 111, 352, 207), "Movement");
+        Card(new Rect(580, 111, 352, 240), "Movement");
         speed = DrawMultiplier(597, 157, "Speed", speed);
         jump = DrawMultiplier(597, 213, "Jump strength", jump);
         if (Button(new Rect(597, 270, 125, 31), "Reset movement"))
             speed = jump = 1f;
 
-        Card(new Rect(218, 334, 714, 111), "Quick actions");
-        if (Button(new Rect(234, 385, 283, 39), "Refill player stats", true) && HasLivingPlayer())
+        Card(new Rect(218, 366, 714, 163), "Quick actions");
+        if (Button(new Rect(234, 411, 283, 39), "Refill player stats", true) && HasLivingPlayer())
         {
             PlayerStatus player = PlayerStatus.Instance;
             player.hp = player.maxHp;
@@ -113,16 +118,19 @@ public sealed partial class SoloMenu
             player.hunger = player.maxHunger;
             message = "Player stats refilled.";
         }
-        if (Button(new Rect(530, 385, 181, 39), "Set midday"))
+        if (Button(new Rect(530, 411, 181, 39), "Set midday"))
         {
             DayCycle.time = .25f;
             message = "Time set to midday.";
         }
-        if (Button(new Rect(724, 385, 191, 39), "Set midnight"))
+        if (Button(new Rect(724, 411, 191, 39), "Set midnight"))
         {
+            keepDaylight = false;
             DayCycle.time = .75f;
             message = "Time set to midnight.";
         }
+        keepDaylight = Toggle(new Rect(234, 465, 315, 38), "Keep daylight", "", keepDaylight);
+        GUI.Label(new Rect(568, 466, 343, 36), "The day counter continues while the sun stays up.", small);
     }
 
     private float DrawMultiplier(float x, float y, string label, float value)
@@ -166,12 +174,19 @@ public sealed partial class SoloMenu
         Heading(isPowerup ? "Powerups" : "Items",
             isPowerup ? "Choose a powerup to apply it immediately." : "Browse the game catalog and add items to your inventory.");
         GUI.Label(new Rect(218, 103, 319, 20), "Search by name or #ID", small);
-        string query = Field(new Rect(218, 125, 435, 36), search, 64, "Catalog search", false);
+        string query = Field(new Rect(218, 125, 300, 36), search, 64, "Catalog search", false);
         if (query != search)
         {
             search = query;
             page = 0;
             selectedId = -1;
+        }
+        if (Button(new Rect(528, 125, 125, 36), "★  Favorites", favoritesOnly))
+        {
+            favoritesOnly = !favoritesOnly;
+            page = 0;
+            selectedId = -1;
+            message = "";
         }
 
         string categoryName = categories[category];
@@ -189,17 +204,19 @@ public sealed partial class SoloMenu
 
         if (isPowerup)
         {
-            Powerup[] matches = powerups.Where(powerup => Matches(powerup.name, powerup.id)).ToArray();
+            Powerup[] matches = powerups.Where(powerup => Matches(powerup.name, powerup.id) &&
+                (!favoritesOnly || IsFavorite("powerup", powerup))).ToArray();
             DrawResults(matches, powerup => powerup.id,
-                (powerup, row) => CatalogRow(row, powerup.sprite, powerup.name, powerup.tier.ToString(), powerup.id),
+                (powerup, row) => CatalogRow(row, powerup.sprite, powerup.name, powerup.tier.ToString(), powerup.id,
+                    IsFavorite("powerup", powerup)),
                 powerup => DrawSelection(null, powerup));
         }
         else
         {
             InventoryItem[] matches = items.Where(item => (category == 0 || item.type.ToString() == categoryName) &&
-                Matches(item.name, item.id)).ToArray();
+                Matches(item.name, item.id) && (!favoritesOnly || IsFavorite("item", item))).ToArray();
             DrawResults(matches, item => item.id,
-                (item, row) => CatalogRow(row, item.sprite, item.name, item.type.ToString(), item.id),
+                (item, row) => CatalogRow(row, item.sprite, item.name, item.type.ToString(), item.id, IsFavorite("item", item)),
                 item => DrawSelection(item, null));
         }
     }
@@ -224,7 +241,8 @@ public sealed partial class SoloMenu
         for (int index = start; index < end; index++)
             drawRow(matches[index], index - start);
         if (matches.Length == 0)
-            GUI.Label(new Rect(233, 250, 403, 35), "No matches. Try another name or ID.", centered);
+            GUI.Label(new Rect(233, 250, 403, 35),
+                favoritesOnly && search.Length == 0 ? "No favorites in this view." : "No matches. Try another name or ID.", centered);
 
         if (EnabledButton(new Rect(233, 482, 92, 30), "Previous", false, page > 0))
             page--;
@@ -253,7 +271,7 @@ public sealed partial class SoloMenu
         return name.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
     }
 
-    private void CatalogRow(int row, Sprite icon, string name, string type, int id)
+    private void CatalogRow(int row, Sprite icon, string name, string type, int id, bool favorite)
     {
         Rect rect = new Rect(230, 209 + row * 38, 411, 35);
         if (Button(rect, ""))
@@ -264,7 +282,9 @@ public sealed partial class SoloMenu
             Fill(new Rect(rect.x + 2, rect.y + 8, 3, 19), Accent);
         }
         DrawSprite(new Rect(rect.x + 8, rect.y + 5, 25, 25), icon);
-        GUI.Label(new Rect(rect.x + 41, rect.y, 232, 35), name, body);
+        GUI.Label(new Rect(rect.x + 41, rect.y, 211, 35), name, body);
+        if (favorite)
+            GUI.Label(new Rect(rect.x + 242, rect.y, 24, 35), "★", rightAccent);
         GUI.Label(new Rect(rect.x + 273, rect.y, 125, 35), type + "   #" + id, rightSmall);
     }
 
@@ -287,11 +307,16 @@ public sealed partial class SoloMenu
         InventoryUI inventory = ReadyInventory();
         int maximum = isItem ? 99999 : 100;
         int owned = isItem && inventory != null ? CountItem(inventory, item) : 0;
+        string favoriteType = isItem ? "item" : "powerup";
+        UnityEngine.Object entry = isItem ? (UnityEngine.Object)item : powerup;
+        bool favorite = IsFavorite(favoriteType, entry);
 
         Paint(new Rect(667, 176, 265, 350), card, Panel);
         Paint(new Rect(683, 192, 58, 58), card, Raised);
         DrawSprite(new Rect(690, 199, 44, 44), sprite);
-        GUI.Label(new Rect(751, 190, 163, 42), name, itemTitle);
+        GUI.Label(new Rect(751, 190, 126, 42), name, itemTitle);
+        if (Button(new Rect(882, 196, 34, 30), favorite ? "★" : "☆", favorite))
+            ToggleFavorite(favoriteType, entry);
         GUI.Label(new Rect(751, 231, 163, 20), isItem ? item.type + "  #" + item.id : powerup.tier + "  #" + powerup.id, small);
         Fill(new Rect(683, 265, 233, 1), Line);
         GUI.Label(new Rect(683, 277, 233, 23), isItem ? "Quantity  /  Owned: " + owned : "Quantity  /  Up to 100", muted);
