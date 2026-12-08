@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.11.0
+
+- Added the Achievements tab with the live Steam catalog, descriptions, unlock status, search, and a locked-only filter.
+- Added selected-achievement unlocking and an explicit confirmation for bulk unlocks.
+
 ## 2.10.0
 
 - Added batch powerup grants for all types or filtered results, with an exact per-type quantity and optional top-up.

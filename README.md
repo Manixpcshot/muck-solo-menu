@@ -26,6 +26,7 @@ For manual installation, install [BepInExPack for Muck](https://thunderstore.io/
 | Supply kits | Browse starter kits, gear sets, and ore, bar, and coal bundles. Tier presets cover iron, gold, mithril, adamantite, obamium, and chunkium. Kits add missing quantities and report when space runs out. |
 | Workshop | **Easy Craft** reveals all recipes at the current station and crafts them without ingredients. Enable reusable building pieces, free repairs, or ship supply assist separately. |
 | Adventure | Save and return to one dry waypoint in your current world. Tune chopping and mining strength, action speed, and furnace and cauldron speed from 1× to 4×. |
+| Achievements | Browse Muck's Steam achievements, search by name or description, and filter locked entries. Unlock a selected achievement for the active Steam profile, or confirm a batch request for all locked entries. |
 
 ### Repairing the ship with supply assist
 

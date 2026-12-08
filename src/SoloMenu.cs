@@ -3,7 +3,7 @@ using HarmonyLib;
 using System;
 using UnityEngine;
 
-[BepInPlugin(PluginId, "Muck Field Kit", "2.10.0")]
+[BepInPlugin(PluginId, "Muck Field Kit", "2.11.0")]
 public sealed partial class SoloMenu : BaseUnityPlugin
 {
     private const string PluginId = "local.muck.solomenu";
@@ -42,6 +42,8 @@ public sealed partial class SoloMenu : BaseUnityPlugin
 
     private void OnDestroy()
     {
+        if (awaitingAchievementSave)
+            Steamworks.SteamUserStats.OnUserStatsStored -= OnAchievementStatsStored;
         CloseMenu();
         RestoreSkin();
         DestroyTheme();
@@ -140,6 +142,7 @@ public sealed partial class SoloMenu : BaseUnityPlugin
             return;
         open = false;
         confirmDelete = false;
+        confirmUnlockAll = false;
         closedFrame = Time.frameCount;
         if (pauseCover != null)
         {

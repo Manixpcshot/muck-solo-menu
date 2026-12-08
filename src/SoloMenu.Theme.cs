@@ -32,6 +32,7 @@ public sealed partial class SoloMenu
     private GUIStyle brand, title, section, body, muted, small, wrappedSmall, centered, rightSmall, rightAccent, warning, balance, itemTitle;
     private GUIStyle buttonText, buttonDark, navText, navDark, input, inputCenter, sliderTrack, sliderThumb;
     private GUIStyle groupLabel;
+    private GUIStyle navDarkRight;
 
     private void InitTheme()
     {
@@ -54,6 +55,7 @@ public sealed partial class SoloMenu
         muted = Label(14, Secondary);
         small = Label(12, Secondary);
         groupLabel = Label(11, Copper, true);
+        navDarkRight = Label(12, DarkText, true, TextAnchor.MiddleRight);
         wrappedSmall = Label(13, Secondary);
         wrappedSmall.wordWrap = true;
         centered = Label(13, Text, false, TextAnchor.MiddleCenter);
@@ -235,7 +237,8 @@ public sealed partial class SoloMenu
 
     private void DrawTabArt(int index, Rect rect)
     {
-        DrawAtlasIcon(index == 7 ? actionAtlas : iconAtlas, index == 7 ? (int)ActionArt.Blueprint : index + 1, rect);
+        DrawAtlasIcon(index >= 7 ? actionAtlas : iconAtlas,
+            index == 7 ? (int)ActionArt.Blueprint : index == 8 ? (int)ActionArt.Favorite : index + 1, rect);
     }
 
     private void DrawMark()
