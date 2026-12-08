@@ -41,6 +41,9 @@ public sealed partial class SoloMenu
         [DataMember] public bool ShipSupplies;
         [DataMember] public float Speed;
         [DataMember] public float Jump;
+        [DataMember] public float Gathering;
+        [DataMember] public float ActionSpeed;
+        [DataMember] public float ProcessingSpeed;
     }
 
     [DataContract]
@@ -189,7 +192,8 @@ public sealed partial class SoloMenu
         {
             Saved = true, GodMode = health, Stamina = stamina, Food = hunger, NoDrowning = noDrowning,
             Daylight = keepDaylight, UnlimitedCoins = freePurchases, Craft = easyCraft, Build = freeBuild,
-            Repair = freeRepair, ShipSupplies = shipSupplies, Speed = speed, Jump = jump
+            Repair = freeRepair, ShipSupplies = shipSupplies, Speed = speed, Jump = jump,
+            Gathering = gathering, ActionSpeed = actionSpeed, ProcessingSpeed = processingSpeed
         };
         SaveProfiles();
         message = "Saved options in " + profile.Name + ".";
@@ -212,6 +216,9 @@ public sealed partial class SoloMenu
         shipSupplies = settings.ShipSupplies;
         speed = float.IsNaN(settings.Speed) ? 1f : Mathf.Clamp(settings.Speed, 1f, 4f);
         jump = float.IsNaN(settings.Jump) ? 1f : Mathf.Clamp(settings.Jump, 1f, 4f);
+        gathering = float.IsNaN(settings.Gathering) ? 1f : Mathf.Clamp(settings.Gathering, 1f, 4f);
+        actionSpeed = float.IsNaN(settings.ActionSpeed) ? 1f : Mathf.Clamp(settings.ActionSpeed, 1f, 4f);
+        processingSpeed = float.IsNaN(settings.ProcessingSpeed) ? 1f : Mathf.Clamp(settings.ProcessingSpeed, 1f, 4f);
         message = "Applied options from " + profile.Name + ".";
     }
 

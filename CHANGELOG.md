@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.8.0
+
+- Added the Adventure tab with a return waypoint for the current solo world.
+- Added adjustable chopping and mining strength, action speed, and furnace and cauldron speed.
+- Included the three speed settings in gameplay profiles.
+
 ## 2.7.0
 
 - Added eight illustrated action icons to player controls, money, favorites, kit profiles, and the workshop.

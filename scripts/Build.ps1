@@ -41,7 +41,7 @@ $gameAssemblies = @(
     'Assembly-CSharp.dll', 'UnityEngine.dll', 'UnityEngine.CoreModule.dll',
     'UnityEngine.InputLegacyModule.dll', 'UnityEngine.IMGUIModule.dll', 'UnityEngine.ImageConversionModule.dll',
     'UnityEngine.TextRenderingModule.dll', 'UnityEngine.UI.dll',
-    'UnityEngine.UIModule.dll', 'Unity.TextMeshPro.dll'
+    'UnityEngine.UIModule.dll', 'UnityEngine.PhysicsModule.dll', 'Unity.TextMeshPro.dll'
 )
 $assemblies = @(
     foreach ($assembly in $gameAssemblies) { Join-Path $managed $assembly }

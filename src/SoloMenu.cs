@@ -3,7 +3,7 @@ using HarmonyLib;
 using System;
 using UnityEngine;
 
-[BepInPlugin(PluginId, "Muck Field Kit", "2.7.0")]
+[BepInPlugin(PluginId, "Muck Field Kit", "2.8.0")]
 public sealed partial class SoloMenu : BaseUnityPlugin
 {
     private const string PluginId = "local.muck.solomenu";
@@ -36,6 +36,8 @@ public sealed partial class SoloMenu : BaseUnityPlugin
         harmony.PatchAll(typeof(SoloMenu));
         harmony.PatchAll(typeof(MenuInputPatch));
         harmony.PatchAll(typeof(FreeRepairsPatch));
+        harmony.PatchAll(typeof(ProcessingPatch));
+        harmony.PatchAll(typeof(AdventurePacePatch));
     }
 
     private void OnDestroy()
@@ -69,6 +71,8 @@ public sealed partial class SoloMenu : BaseUnityPlugin
             easyCraft = freeBuild = freeRepair = shipSupplies = false;
             walletCredits = 0;
             speed = jump = 1f;
+            gathering = actionSpeed = processingSpeed = 1f;
+            waypoint = null;
             catalogSource = null;
             return;
         }

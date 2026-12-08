@@ -25,6 +25,7 @@ For manual installation, install [BepInExPack for Muck](https://thunderstore.io/
 | Player | Toggle God Mode, infinite stamina, infinite food, or protection from drowning. Adjust movement and jump up to 4×, refill stats, set midday or midnight, or hold daylight while the day counter advances. F6–F8 toggle the original survival options while the menu is open. |
 | Supply kits | Top up the Trailhead, Camp Builder, or Ranger kit, or create a named personal kit. Kits add the missing quantities and report when space runs out. |
 | Workshop | **Easy Craft** reveals all recipes at the current station and crafts them without ingredients. Enable reusable building pieces, free repairs, or ship supply assist separately. |
+| Adventure | Save and return to one dry waypoint in your current world. Tune chopping and mining strength, action speed, and furnace and cauldron speed from 1× to 4×. |
 
 ### Repairing the ship with supply assist
 

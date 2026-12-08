@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed partial class SoloMenu
 {
     private const int PageSize = 7;
-    private static readonly string[] Tabs = { "Player", "Money", "Items", "Powerups", "Skin", "Supply kits", "Workshop" };
+    private static readonly string[] Tabs = { "Player", "Money", "Items", "Powerups", "Skin", "Supply kits", "Workshop", "Adventure" };
     private static readonly int[] ItemPresets = { 1, 5, 10, 25 };
     private static readonly int[] MoneyPresets = { 1000, 10000, 99999, 1000000 };
     private int tab = 2;
@@ -66,6 +66,7 @@ public sealed partial class SoloMenu
                 case 4: DrawSkin(); break;
                 case 5: DrawKits(); break;
                 case 6: DrawWorkshop(); break;
+                case 7: DrawAdventure(); break;
             }
 
             if (message.Length != 0)
@@ -96,19 +97,20 @@ public sealed partial class SoloMenu
         GUI.Label(new Rect(80, 52, 99, 18), "MUCK  /  SOLO", small);
         Fill(new Rect(22, 94, 155, 1), Line);
         Fill(new Rect(23, 94, 36, 1), Copper);
-        Fill(new Rect(18, 123f + indicatorTab * 51f, 2, 20), Accent);
+        Fill(new Rect(18, 121f + indicatorTab * 44f, 2, 20), Accent);
         for (int i = 0; i < Tabs.Length; i++)
         {
-            Rect rect = new Rect(20, 112 + i * 51, 160, 42);
+            Rect rect = new Rect(20, 112 + i * 44, 160, 38);
             bool current = i == tab;
             if (Button(rect, "", current) && !current)
                 NavigateTab(i);
-            Paint(new Rect(rect.x + 8, rect.y + 5, 33, 32), smallRound, current ? Hover : Panel);
-            DrawAtlasIcon(iconAtlas, i + 1, new Rect(rect.x + 9, rect.y + 5, 31, 31));
+            Paint(new Rect(rect.x + 8, rect.y + 4, 33, 30), smallRound, current ? Hover : Panel);
+            DrawAtlasIcon(i == 7 ? actionAtlas : iconAtlas, i == 7 ? (int)ActionArt.Blueprint : i + 1,
+                new Rect(rect.x + 10, rect.y + 4, 29, 29));
             GUI.Label(new Rect(rect.x + 50, rect.y, rect.width - 55, rect.height), Tabs[i], current ? navDark : navText);
         }
         DrawMotionSetting();
-        GUI.Label(new Rect(23, 506, 153, 22), "v2.7.0", small);
+        GUI.Label(new Rect(23, 506, 153, 22), "v2.8.0", small);
         string close = menuInput != null && !pausedByMenu ? "Back to pause" : "Resume   F5 / Esc";
         if (Button(new Rect(20, 535, 160, 42), close))
             CloseMenu();
