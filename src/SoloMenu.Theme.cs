@@ -238,7 +238,7 @@ public sealed partial class SoloMenu
     private void DrawTabArt(int index, Rect rect)
     {
         DrawAtlasIcon(index >= 7 ? actionAtlas : iconAtlas,
-            index == 7 ? (int)ActionArt.Blueprint : index == 8 ? (int)ActionArt.Favorite : index + 1, rect);
+            index == 7 ? (int)ActionArt.Blueprint : index == 8 ? (int)ActionArt.Favorite : index == 9 ? (int)ActionArt.Anchor : index + 1, rect);
     }
 
     private void DrawMark()

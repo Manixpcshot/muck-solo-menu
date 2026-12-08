@@ -75,7 +75,28 @@ public sealed partial class SoloMenu
             message = "Stand on solid ground above water to mark this spot.";
             return;
         }
+        string name = waypointName.Trim();
+        if (name.Length == 0)
+        {
+            message = "Enter a waypoint name.";
+            return;
+        }
+        if (waypoints.Exists(point => string.Equals(point.Name, name, StringComparison.OrdinalIgnoreCase)))
+        {
+            message = "A waypoint already uses that name.";
+            return;
+        }
+        if (waypoints.Count >= WaypointLimit)
+        {
+            message = "Remove a waypoint to make room for a new one.";
+            return;
+        }
         waypoint = player.GetRb().position;
+        selectedWaypoint = new NamedWaypoint { Name = name, Position = waypoint.Value };
+        waypoints.Add(selectedWaypoint);
+        waypointPage = (waypoints.Count - 1) / WaypointPageSize;
+        waypointName = "";
+        SyncFieldMap();
         message = "Waypoint saved for this world.";
     }
 
@@ -112,29 +133,16 @@ public sealed partial class SoloMenu
 
     private void DrawAdventure()
     {
-        Heading("Adventure", "Set a return point and tune tools for this solo world.");
-        Card(new Rect(218, 112, 347, 338), "Pace");
+        Heading("Adventure", "Mark places, save your world and tune your tools.");
+        Card(new Rect(218, 112, 347, 270), "Pace");
         gathering = DrawMultiplier(234, 162, "Chopping and mining", gathering);
         actionSpeed = DrawMultiplier(234, 221, "Swing and action speed", actionSpeed);
         processingSpeed = DrawMultiplier(234, 280, "Smelting and cooking", processingSpeed);
-        GUI.Label(new Rect(234, 340, 311, 35), "Tool tiers, ingredients and fuel still apply.", small);
-        if (Button(new Rect(234, 389, 192, 34), "Reset pace", art: ActionArt.Reset))
+        GUI.Label(new Rect(234, 323, 311, 22), "Tool tiers, ingredients and fuel still apply.", small);
+        if (Button(new Rect(234, 347, 192, 29), "Reset pace", art: ActionArt.Reset))
             gathering = actionSpeed = processingSpeed = 1f;
 
-        Card(new Rect(580, 112, 352, 338), "Camp waypoint");
-        string position = waypoint.HasValue
-            ? string.Format("X {0:0}   Y {1:0}   Z {2:0}", waypoint.Value.x, waypoint.Value.y, waypoint.Value.z)
-            : "No waypoint saved";
-        GUI.Label(new Rect(596, 154, 319, 40), position, section);
-        GUI.Label(new Rect(596, 198, 319, 42), "Save a dry spot and return here any time in this world.", wrappedSmall);
-        if (Button(new Rect(596, 254, 320, 41), "Mark current spot", art: ActionArt.Blueprint))
-            SaveWaypoint();
-        if (EnabledButton(new Rect(596, 306, 320, 41), "Return to waypoint", true, waypoint.HasValue))
-            ReturnToWaypoint();
-        if (EnabledButton(new Rect(596, 374, 151, 34), "Clear waypoint", false, waypoint.HasValue))
-        {
-            waypoint = null;
-            message = "Waypoint cleared.";
-        }
+        DrawWaypoints();
+        DrawWorldSave();
     }
 }

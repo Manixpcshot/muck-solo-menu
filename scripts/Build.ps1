@@ -6,6 +6,9 @@ param(
     [Parameter(ParameterSetName = 'Plugin')]
     [string] $BepInExPath,
 
+    [Parameter(ParameterSetName = 'Plugin')]
+    [string] $MuckSaveGamePath,
+
     [Parameter(Mandatory, ParameterSetName = 'Online')]
     [switch] $OnlineOnly,
 
@@ -37,7 +40,7 @@ if (-not (Test-Path -LiteralPath $compiler -PathType Leaf)) {
 }
 
 $gameAssemblies = @(
-    'mscorlib.dll', 'System.dll', 'System.Core.dll', 'System.Runtime.Serialization.dll', 'System.Xml.dll', 'netstandard.dll',
+    'mscorlib.dll', 'System.dll', 'System.Core.dll', 'System.Runtime.Serialization.dll', 'System.Xml.dll', 'System.Xml.Linq.dll', 'netstandard.dll',
     'Assembly-CSharp.dll', 'UnityEngine.dll', 'UnityEngine.CoreModule.dll',
     'UnityEngine.InputLegacyModule.dll', 'UnityEngine.IMGUIModule.dll', 'UnityEngine.ImageConversionModule.dll',
     'UnityEngine.TextRenderingModule.dll', 'UnityEngine.UI.dll',
@@ -48,6 +51,29 @@ $assemblies = @(
     Join-Path $core 'BepInEx.dll'
     Join-Path $core '0Harmony.dll'
 )
+if (-not $MuckSaveGamePath) {
+    $dependency = Join-Path $output 'dependencies'
+    [void][IO.Directory]::CreateDirectory($dependency)
+    $MuckSaveGamePath = Join-Path $dependency 'MuckSaveGame.dll'
+    if (-not (Test-Path -LiteralPath $MuckSaveGamePath -PathType Leaf)) {
+        $archive = Join-Path $dependency 'MuckSaveGame-0.9.1.zip'
+        Invoke-WebRequest -UseBasicParsing -TimeoutSec 60 -Uri 'https://thunderstore.io/package/download/MichMcb/MuckSaveGame/0.9.1/' -OutFile $archive
+        if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne '3DFB4F91BB6FDB193297D418F5CBF9F3761748FE5CA5E1766062988B2BFD6535') {
+            throw 'The downloaded MuckSaveGame archive failed verification.'
+        }
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        $zip = [IO.Compression.ZipFile]::OpenRead($archive)
+        try {
+            [IO.Compression.ZipFileExtensions]::ExtractToFile($zip.GetEntry('MuckSaveGame.dll'), $MuckSaveGamePath)
+        } finally {
+            $zip.Dispose()
+        }
+    }
+}
+if ((Get-FileHash -LiteralPath $MuckSaveGamePath -Algorithm SHA256).Hash -ne '99A17D114D7AA8A302E86A87B0D843CF10779426799CFC6BF0FD617B95FEE2C0') {
+    throw 'Build requires the verified MuckSaveGame 0.9.1 assembly.'
+}
+$assemblies += (Resolve-Path -LiteralPath $MuckSaveGamePath).ProviderPath
 $references = foreach ($assembly in $assemblies) {
     if (-not (Test-Path -LiteralPath $assembly -PathType Leaf)) {
         throw "Missing reference assembly: $assembly"

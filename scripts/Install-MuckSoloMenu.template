@@ -42,6 +42,39 @@ function Get-LatestRelease {
     @{ Version = $release.tag_name; Url = $url; Hash = $digest.Groups[1].Value }
 }
 
+function Install-WorldSave([string] $PluginFolder, [string] $TempFolder) {
+    $available = @(Get-ChildItem -LiteralPath $PluginFolder -Filter '*.dll' -File -Recurse |
+        ForEach-Object {
+            try { [Reflection.AssemblyName]::GetAssemblyName($_.FullName).Name } catch [BadImageFormatException] {}
+        })
+    if ($available -contains 'SaveUtility') {
+        Write-Warning 'SaveUtility was detected. Field Kit was installed, but MuckSaveGame was skipped because the two save mods conflict.'
+        return
+    }
+    if ($available -contains 'MuckSaveGame') {
+        Write-Host 'Keeping the existing MuckSaveGame installation.'
+        return
+    }
+    $archive = Join-Path $TempFolder 'MuckSaveGame.zip'
+    $expanded = Join-Path $TempFolder 'MuckSaveGame'
+    Invoke-WebRequest -UseBasicParsing -TimeoutSec 60 -Uri 'https://thunderstore.io/package/download/MichMcb/MuckSaveGame/0.9.1/' -OutFile $archive
+    if ((Get-Sha256 $archive) -ne '3DFB4F91BB6FDB193297D418F5CBF9F3761748FE5CA5E1766062988B2BFD6535') {
+        throw 'The downloaded MuckSaveGame archive failed verification.'
+    }
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    [IO.Compression.ZipFile]::ExtractToDirectory($archive, $expanded)
+    $source = Join-Path $expanded 'MuckSaveGame.dll'
+    $target = Join-Path $PluginFolder 'MuckSaveGame.dll'
+    $staged = Join-Path $PluginFolder ('.muck-save-' + [guid]::NewGuid().ToString('N') + '.tmp')
+    try {
+        [IO.File]::Copy($source, $staged)
+        [IO.File]::Move($staged, $target)
+    } finally {
+        Remove-Item -LiteralPath $staged -Force -ErrorAction SilentlyContinue
+    }
+    Write-Host 'MuckSaveGame 0.9.1 installed.'
+}
+
 function Install-BepInEx([string] $GameFolder, [string] $TempFolder) {
     $bepinex = Join-Path $GameFolder 'BepInEx\core\BepInEx.dll'
     $harmony = Join-Path $GameFolder 'BepInEx\core\0Harmony.dll'
@@ -165,6 +198,11 @@ __PLUGIN__
             Remove-Item -LiteralPath $staged -Force -ErrorAction SilentlyContinue
         }
         Write-Host "Muck Field Kit installed ($version)."
+    }
+    try {
+        Install-WorldSave $plugins $temp
+    } catch {
+        Write-Warning ('World saving is unavailable. Run setup again to retry MuckSaveGame. ' + $_.Exception.Message)
     }
     Write-Host 'Start Muck through Steam, host a solo lobby, and press F5 after spawning.'
 } finally {

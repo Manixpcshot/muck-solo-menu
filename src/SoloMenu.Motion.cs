@@ -82,7 +82,7 @@ public sealed partial class SoloMenu
 
     private void DrawMotionSetting()
     {
-        bool reduced = Toggle(new Rect(20, 473, 160, 30), "Reduce motion", "", reduceMotion.Value);
+        bool reduced = Toggle(new Rect(20, 486, 160, 30), "Reduce motion", "", reduceMotion.Value);
         if (reduced != reduceMotion.Value)
             reduceMotion.Value = reduced;
     }

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.12.0
+
+- Added container search with matching quantities, distance and a pin on the in-game map.
+- Added up to 24 named map waypoints with safe return and removal.
+- Added manual world saves and optional save on exit using MuckSaveGame. Named waypoints are stored in the save file alongside base world data.
+- Updated both CMD installers to install the verified MuckSaveGame dependency when compatible.
+
 ## 2.11.0
 
 - Added the Achievements tab with the live Steam catalog, descriptions, unlock status, search, and a locked-only filter.

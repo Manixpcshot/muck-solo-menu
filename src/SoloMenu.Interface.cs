@@ -5,8 +5,8 @@ using UnityEngine;
 public sealed partial class SoloMenu
 {
     private const int PageSize = 7;
-    private static readonly string[] Tabs = { "Player", "Money", "Items", "Powerups", "Skin", "Supply kits", "Workshop", "Adventure", "Achievements" };
-    private static readonly float[] TabRows = { 106f, 141f, 192f, 227f, 262f, 297f, 347f, 382f, 417f };
+    private static readonly string[] Tabs = { "Player", "Money", "Items", "Powerups", "Skin", "Supply kits", "Workshop", "Adventure", "Achievements", "Storage" };
+    private static readonly float[] TabRows = { 106f, 141f, 192f, 227f, 262f, 297f, 347f, 382f, 417f, 452f };
     private static readonly int[] ItemPresets = { 1, 5, 10, 25 };
     private static readonly int[] MoneyPresets = { 1000, 10000, 99999, 1000000 };
     private int tab = 2;
@@ -74,6 +74,7 @@ public sealed partial class SoloMenu
                 case 6: DrawWorkshop(); break;
                 case 7: DrawAdventure(); break;
                 case 8: DrawAchievements(); break;
+                case 9: DrawStorage(); break;
             }
 
             if (message.Length != 0)
@@ -122,9 +123,9 @@ public sealed partial class SoloMenu
             GUI.Label(new Rect(rect.x + 46, rect.y, rect.width - 53, rect.height), Tabs[i], current ? navDark : navText);
         }
         DrawMotionSetting();
-        GUI.Label(new Rect(23, 506, 153, 22), "v2.11.0", small);
+        GUI.Label(new Rect(23, 516, 153, 22), "v2.12.0", small);
         string close = menuInput != null && !pausedByMenu ? "Back to pause" : "Resume   F5 / Esc";
-        if (Button(new Rect(20, 535, 160, 42), close))
+        if (Button(new Rect(20, 540, 160, 42), close))
             CloseMenu();
     }
 

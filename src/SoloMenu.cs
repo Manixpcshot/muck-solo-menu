@@ -3,7 +3,8 @@ using HarmonyLib;
 using System;
 using UnityEngine;
 
-[BepInPlugin(PluginId, "Muck Field Kit", "2.11.0")]
+[BepInDependency("MuckSaveGame.MichMcb", BepInDependency.DependencyFlags.SoftDependency)]
+[BepInPlugin(PluginId, "Muck Field Kit", "2.12.0")]
 public sealed partial class SoloMenu : BaseUnityPlugin
 {
     private const string PluginId = "local.muck.solomenu";
@@ -32,6 +33,8 @@ public sealed partial class SoloMenu : BaseUnityPlugin
         reduceMotion = Config.Bind("Interface", "ReduceMotion", false, "Disable menu animations.");
         LoadFavorites();
         LoadKitProfiles();
+        ConnectWorldSaves();
+        Application.wantsToQuit += SaveOnQuit;
         harmony = new Harmony(PluginId);
         harmony.PatchAll(typeof(SoloMenu));
         harmony.PatchAll(typeof(MenuInputPatch));
@@ -42,10 +45,12 @@ public sealed partial class SoloMenu : BaseUnityPlugin
 
     private void OnDestroy()
     {
+        Application.wantsToQuit -= SaveOnQuit;
         if (awaitingAchievementSave)
             Steamworks.SteamUserStats.OnUserStatsStored -= OnAchievementStatsStored;
         CloseMenu();
         RestoreSkin();
+        ResetFieldWorld();
         DestroyTheme();
         if (harmony != null)
             harmony.UnpatchSelf();
@@ -74,10 +79,19 @@ public sealed partial class SoloMenu : BaseUnityPlugin
             walletCredits = 0;
             speed = jump = 1f;
             gathering = actionSpeed = processingSpeed = 1f;
-            waypoint = null;
+            if (fieldWorldActive)
+                ResetFieldWorld();
             catalogSource = null;
             return;
         }
+
+        fieldWorldActive = true;
+        if (pendingWaypoints != null)
+        {
+            waypoints.AddRange(pendingWaypoints);
+            pendingWaypoints = null;
+        }
+        SyncFieldMap();
 
         if (Input.GetKeyDown(KeyCode.F5))
         {
