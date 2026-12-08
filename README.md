@@ -20,10 +20,10 @@ For manual installation, install [BepInExPack for Muck](https://thunderstore.io/
 | --- | --- |
 | Items | Search by name or #ID, filter by type, or show favorites. The star on the selected item saves it between sessions. Choose a quantity or a full **Stack**. The menu shows how much fits before adding it. |
 | Money | Add or set your virtual wallet without using inventory space, edit physical coin stacks, or turn on unlimited coins. Quick add includes **+99,999**. Paid purchases spend wallet credits first. Wallet credits apply to the current world. |
-| Powerups | Search, favorite, and apply powerups with a custom quantity. |
+| Powerups | Search, favorite, and apply a custom quantity. **Batch grant** adds 1–100 per type to all powerups or the current search results. **Top up to target** fills shortfalls. |
 | Skin | Choose a preset or set separate RGB colors for the body and hair. See the avatar in the inventory preview. |
 | Player | Toggle God Mode, infinite stamina, infinite food, or protection from drowning. Adjust movement and jump up to 4×, refill stats, set midday or midnight, or hold daylight while the day counter advances. F6–F8 toggle the original survival options while the menu is open. |
-| Supply kits | Top up the Trailhead, Camp Builder, or Ranger kit, or create a named personal kit. Kits add the missing quantities and report when space runs out. |
+| Supply kits | Browse starter kits, gear sets, and ore, bar, and coal bundles. Tier presets cover iron, gold, mithril, adamantite, obamium, and chunkium. Kits add missing quantities and report when space runs out. |
 | Workshop | **Easy Craft** reveals all recipes at the current station and crafts them without ingredients. Enable reusable building pieces, free repairs, or ship supply assist separately. |
 | Adventure | Save and return to one dry waypoint in your current world. Tune chopping and mining strength, action speed, and furnace and cauldron speed from 1× to 4×. |
 

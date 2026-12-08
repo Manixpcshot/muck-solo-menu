@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.10.0
+
+- Added batch powerup grants for all types or filtered results, with an exact per-type quantity and optional top-up.
+- Added six gear sets and six material kits, with paged contents and target counts.
+
 ## 2.9.0
 
 - Grouped sidebar tabs into Player, Gear & Supplies, and World.

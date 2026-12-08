@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using HarmonyLib;
+using TMPro;
 using UnityEngine;
 
 public sealed partial class SoloMenu
@@ -12,6 +13,7 @@ public sealed partial class SoloMenu
     private Powerup[] powerups = new Powerup[0];
     private string[] categories = { "All types" };
     private static readonly FieldInfo PowerupStacks = AccessTools.Field(typeof(PowerupInventory), "powerups");
+    private static readonly FieldInfo PowerupHud = AccessTools.Field(typeof(PowerupUI), "powerups");
 
     private void RefreshCatalog()
     {
@@ -161,12 +163,54 @@ public sealed partial class SoloMenu
         if (stacks == null || powerup.id < 0 || powerup.id >= stacks.Length)
             return;
 
-        for (int i = 0; i < amount; i++)
-        {
-            PowerupUI.Instance.AddPowerup(powerup.id);
-            stacks[powerup.id]++;
-        }
+        AddPowerupStacks(powerup, amount, stacks, false);
         PlayerStatus.Instance.UpdateStats();
-        message = string.Format("Added {0} x {1}. Total: {2}.", amount, powerup.name, stacks[powerup.id]);
+        message = string.Format("{0}: {1:N0} owned.", powerup.name, stacks[powerup.id]);
+    }
+
+    private int GrantPowerupGroup(IEnumerable<Powerup> group, int amount, bool topUp)
+    {
+        PowerupInventory inventory = PowerupInventory.Instance;
+        if (!IsSoloGame() || !HasLivingPlayer() || inventory == null || PowerupUI.Instance == null || amount < 1 || amount > 100)
+            return 0;
+        int[] stacks = (int[])PowerupStacks.GetValue(inventory);
+        if (stacks == null)
+            return 0;
+        int applied = 0;
+        foreach (Powerup powerup in group)
+        {
+            if (powerup != null && powerup.id >= 0 && powerup.id < stacks.Length)
+                applied += AddPowerupStacks(powerup, amount, stacks, topUp);
+        }
+        if (applied > 0)
+            PlayerStatus.Instance.UpdateStats();
+        message = applied == 0 ? "No powerup stacks changed." : "Granted " + applied.ToString("N0") + " powerup stacks.";
+        return applied;
+    }
+
+    private static int AddPowerupStacks(Powerup powerup, int amount, int[] stacks, bool topUp)
+    {
+        int id = powerup.id;
+        int before = stacks[id];
+        int after = topUp ? Math.Max(before, amount) : (int)Math.Min(int.MaxValue, (long)before + amount);
+        if (after == before)
+            return 0;
+        var widgets = (Dictionary<int, GameObject>)PowerupHud.GetValue(PowerupUI.Instance);
+        if (widgets == null)
+            return 0;
+        if (!widgets.ContainsKey(id))
+            PowerupUI.Instance.AddPowerup(id);
+        TextMeshProUGUI label = widgets[id].GetComponentInChildren<TextMeshProUGUI>(true);
+        if (label != null)
+            label.text = after.ToString();
+        stacks[id] = after;
+        return after - before;
+    }
+
+    private static int OwnedPowerup(Powerup powerup)
+    {
+        PowerupInventory inventory = PowerupInventory.Instance;
+        int[] stacks = inventory == null ? null : (int[])PowerupStacks.GetValue(inventory);
+        return stacks != null && powerup.id >= 0 && powerup.id < stacks.Length ? stacks[powerup.id] : 0;
     }
 }

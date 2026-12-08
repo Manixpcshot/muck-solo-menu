@@ -16,6 +16,10 @@ public sealed partial class SoloMenu
     private string search = "";
     private string itemAmount = "1";
     private string coinAmount = "100";
+    private string bulkAmount = "34";
+    private bool batchPowerups;
+    private bool filteredBatch;
+    private bool batchTopUp;
     private const int WalletLimit = 999999999;
     private int walletCredits;
     private bool physicalCoins;
@@ -117,7 +121,7 @@ public sealed partial class SoloMenu
             GUI.Label(new Rect(rect.x + 46, rect.y, rect.width - 53, rect.height), Tabs[i], current ? navDark : navText);
         }
         DrawMotionSetting();
-        GUI.Label(new Rect(23, 506, 153, 22), "v2.9.0", small);
+        GUI.Label(new Rect(23, 506, 153, 22), "v2.10.0", small);
         string close = menuInput != null && !pausedByMenu ? "Back to pause" : "Resume   F5 / Esc";
         if (Button(new Rect(20, 535, 160, 42), close))
             CloseMenu();
@@ -282,12 +286,15 @@ public sealed partial class SoloMenu
 
         if (isPowerup)
         {
+            if (Button(new Rect(667, 125, 265, 36), batchPowerups ? "Back to single powerups" : "Batch grant",
+                batchPowerups, art: ActionArt.Blueprint))
+                batchPowerups = !batchPowerups;
             Powerup[] matches = powerups.Where(powerup => Matches(powerup.name, powerup.id) &&
                 (!favoritesOnly || IsFavorite("powerup", powerup))).ToArray();
             DrawResults(matches, powerup => powerup.id,
                 (powerup, row) => CatalogRow(row, powerup.sprite, powerup.name, powerup.tier.ToString(), powerup.id,
                     IsFavorite("powerup", powerup)),
-                powerup => DrawSelection(null, powerup));
+                powerup => DrawSelection(null, powerup), batchPowerups ? (Action)(() => DrawBulkPowerups(matches)) : null);
         }
         else
         {
@@ -306,7 +313,7 @@ public sealed partial class SoloMenu
         selectedId = -1;
     }
 
-    private void DrawResults<T>(T[] matches, Func<T, int> id, Action<T, int> drawRow, Action<T> drawSelection)
+    private void DrawResults<T>(T[] matches, Func<T, int> id, Action<T, int> drawRow, Action<T> drawSelection, Action detail = null)
     {
         Paint(new Rect(218, 176, 435, 350), card, Panel);
         GUI.Label(new Rect(233, 181, 240, 26), "Catalog", section);
@@ -329,6 +336,11 @@ public sealed partial class SoloMenu
             page++;
         GUI.Label(new Rect(328, 482, 212, 30), string.Format("Page {0} of {1}", page + 1, pages), centered);
 
+        if (detail != null)
+        {
+            detail();
+            return;
+        }
         int selected = Array.FindIndex(matches, entry => id(entry) == selectedId);
         if (selected >= 0)
             drawSelection(matches[selected]);
@@ -337,6 +349,34 @@ public sealed partial class SoloMenu
             Card(new Rect(667, 176, 265, 350), "Selection");
             GUI.Label(new Rect(684, 221, 231, 30), "No selection", muted);
         }
+    }
+
+    private void DrawBulkPowerups(Powerup[] matches)
+    {
+        Card(new Rect(667, 176, 265, 350), "Batch powerups");
+        if (Button(new Rect(683, 224, 110, 31), "All types", !filteredBatch))
+            filteredBatch = false;
+        if (Button(new Rect(804, 224, 112, 31), "Search results", filteredBatch))
+            filteredBatch = true;
+        Powerup[] scope = filteredBatch ? matches : powerups;
+        GUI.Label(new Rect(683, 265, 230, 23), scope.Length + " types  /  Quantity per type", muted);
+        int amount = Quantity(new Rect(683, 297, 233, 36), ref bulkAmount, "Per powerup", 1, 100, false);
+        if (Button(new Rect(683, 342, 110, 30), "34 each", amount == 34))
+        {
+            bulkAmount = "34";
+            GUI.FocusControl(null);
+        }
+        if (Button(new Rect(804, 342, 112, 30), "100 each", amount == 100))
+        {
+            bulkAmount = "100";
+            GUI.FocusControl(null);
+        }
+        batchTopUp = Toggle(new Rect(683, 386, 233, 34), "Top up to target", "", batchTopUp);
+        GUI.Label(new Rect(683, 432, 233, 21), batchTopUp ? "Keeps stacks already above the target." :
+            (amount > 0 ? "Up to " + (scope.Length * amount).ToString("N0") + " added stacks." : "Enter a quantity from 1 to 100."), small);
+        if (EnabledButton(new Rect(683, 465, 233, 42), batchTopUp ? "Top up selected types" : "Grant selected types",
+            true, amount > 0 && scope.Length > 0 && PowerupInventory.Instance != null && PowerupUI.Instance != null))
+            GrantPowerupGroup(scope, amount, batchTopUp);
     }
 
     private bool Matches(string name, int id)
@@ -400,7 +440,7 @@ public sealed partial class SoloMenu
             ToggleFavorite(favoriteType, entry);
         GUI.Label(new Rect(751, 231, 163, 20), isItem ? item.type + "  #" + item.id : powerup.tier + "  #" + powerup.id, small);
         Fill(new Rect(683, 265, 233, 1), Line);
-        GUI.Label(new Rect(683, 277, 233, 23), isItem ? "Quantity  /  Owned: " + owned : "Quantity  /  Up to 100", muted);
+        GUI.Label(new Rect(683, 277, 233, 23), "Quantity  /  Owned: " + (isItem ? owned : OwnedPowerup(powerup)), muted);
         int requested = Quantity(new Rect(683, 304, 233, 39), ref itemAmount, "Item amount", 1, maximum, false);
 
         for (int i = 0; i < ItemPresets.Length; i++)
